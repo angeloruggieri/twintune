@@ -1,0 +1,53 @@
+cmake_minimum_required(VERSION 3.20)
+project(Twintune VERSION 1.0.0 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+option(TWINTUNE_SANITIZE "Address and undefined behaviour sanitizers" OFF)
+option(TWINTUNE_NATIVE "Optimise for the CPU of this machine (binary may not run elsewhere)" OFF)
+
+find_package(SQLite3 REQUIRED)
+find_package(Threads REQUIRED)
+
+add_library(twintune_core STATIC
+  core/src/analysis.cpp core/src/decode.cpp core/src/dsp.cpp core/src/engine.cpp core/src/match.cpp core/src/tags.cpp
+  $<IF:$<BOOL:${WIN32}>,core/src/platform_windows.cpp,core/src/platform_posix.cpp>)
+target_include_directories(twintune_core PUBLIC core/include PRIVATE core/src)
+target_link_libraries(twintune_core PUBLIC SQLite::SQLite3 Threads::Threads)
+
+if(MSVC)
+  add_compile_options(/utf-8 /W4 /permissive-)
+  target_compile_options(twintune_core PRIVATE /utf-8 /W3 /fp:contract)
+  target_compile_definitions(twintune_core PRIVATE _USE_MATH_DEFINES _CRT_SECURE_NO_WARNINGS)
+else()
+  target_compile_options(twintune_core PRIVATE -Wall -Wextra -O3 -ffp-contract=fast)
+  if(TWINTUNE_NATIVE)
+    target_compile_options(twintune_core PRIVATE -march=native)
+  elseif(APPLE AND CMAKE_SYSTEM_PROCESSOR STREQUAL "arm64")
+    target_compile_options(twintune_core PRIVATE -mcpu=apple-m1)      # every Apple Silicon Mac
+  elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
+    target_compile_options(twintune_core PRIVATE -march=x86-64-v2)    # SSE4.2 + POPCNT, any CPU since 2009
+  endif()
+endif()
+if(APPLE)
+  target_link_libraries(twintune_core PUBLIC "-framework AudioToolbox" "-framework CoreFoundation")
+endif()
+if(TWINTUNE_SANITIZE)
+  target_compile_options(twintune_core PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
+  target_link_options(twintune_core PUBLIC -fsanitize=address,undefined)
+endif()
+
+add_executable(twintune cli/main.cpp)
+target_link_libraries(twintune PRIVATE twintune_core)
+if(WIN32)
+  target_link_libraries(twintune PRIVATE shell32)
+endif()
+
+enable_testing()
+add_executable(unit_tests tests/unit.cpp)
+target_include_directories(unit_tests PRIVATE core/src)
+target_link_libraries(unit_tests PRIVATE twintune_core)
+add_test(NAME unit COMMAND unit_tests)

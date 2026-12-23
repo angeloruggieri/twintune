@@ -1,0 +1,121 @@
+name: Build
+# Builds the macOS app and the command line version for Windows and Linux, tests them and makes an
+# installer and a portable archive for each system.
+# release.yml calls this workflow, so a release holds exactly what was tested here.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['site/**', '**.md', 'docs/**', '.github/ISSUE_TEMPLATE/**', '.github/workflows/pages.yaml']
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  macos:
+    name: macOS (Apple Silicon)
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build
+        run: scripts/build-macos.sh
+      - name: Unit tests
+        run: build/release/unit_tests
+      - name: Test songs
+        run: |
+          brew install --quiet ffmpeg
+          python3 -m venv build/venv && build/venv/bin/pip install --quiet numpy
+          build/venv/bin/python tests/make_songs.py build/songs 12
+      - name: Accuracy
+        run: build/venv/bin/python tests/evaluate.py dist/twintune build/songs build/eval.db --strict
+      - name: Self-test of the app
+        run: scripts/self-test-macos.sh build/songs
+      - name: Installer and portable zip
+        run: scripts/package-macos.sh && scripts/check-packages-macos.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: twintune-macos-arm64
+          path: build/packages/*
+          if-no-files-found: error
+  windows:
+    name: Windows (x64)
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Everything is linked statically: the executable needs no other file.
+      - name: Build
+        run: |
+          vcpkg install sqlite3:x64-windows-static
+          cmake -S . -B build -DVCPKG_TARGET_TRIPLET=x64-windows-static -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+          if ($LASTEXITCODE) { exit 1 }
+          cmake --build build --config Release
+      - name: Unit tests
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Accuracy
+        run: |
+          choco install ffmpeg innosetup --no-progress -y
+          python -m pip install --quiet numpy
+          python tests/make_songs.py build/songs 12
+          if ($LASTEXITCODE) { exit 1 }
+          python tests/evaluate.py build/Release/twintune.exe build/songs build/eval.db --strict
+      - name: Installer and portable zip
+        run: |
+          $v = [regex]::Match((Get-Content CMakeLists.txt -Raw), 'project\(Twintune VERSION ([\d.]+)').Groups[1].Value
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Qp "/DVersion=$v" packaging\twintune.iss
+          if ($LASTEXITCODE) { exit 1 }
+          New-Item -ItemType Directory build\portable\twintune | Out-Null
+          Copy-Item build\Release\twintune.exe build\portable\twintune
+          Copy-Item LICENSE build\portable\twintune\LICENSE.txt
+          Copy-Item packaging\README-cli.txt build\portable\twintune\README.txt
+          Compress-Archive build\portable\twintune "build\packages\twintune-$v-windows-x64-portable.zip"
+      - name: Install, run, uninstall
+        run: |
+          $setup = (Get-Item build\packages\*-setup.exe).FullName
+          Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          $dir = "$env:LOCALAPPDATA\Programs\Twintune"
+          & "$dir\twintune.exe" --help
+          if ($LASTEXITCODE) { exit 1 }
+          if ([Environment]::GetEnvironmentVariable('Path','User') -notlike "*$dir*") { throw 'not in PATH' }
+          Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
+          Start-Sleep 5
+          if (Test-Path "$dir\twintune.exe") { throw 'still installed' }
+          if ([Environment]::GetEnvironmentVariable('Path','User') -like "*$dir*") { throw 'still in PATH' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: twintune-windows-x64
+          path: build/packages/*
+          if-no-files-found: error
+  linux:
+    name: Linux (x86-64)
+    # The oldest system available: the result also runs on newer ones.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build
+        run: |
+          sudo apt-get update -q && sudo apt-get install -qy g++-12 cmake libsqlite3-dev ffmpeg python3-numpy
+          cmake -S . -B build -DCMAKE_CXX_COMPILER=g++-12 -DSQLite3_LIBRARY=/usr/lib/x86_64-linux-gnu/libsqlite3.a \
+            -DCMAKE_EXE_LINKER_FLAGS="-static-libstdc++ -static-libgcc" -DCMAKE_CXX_STANDARD_LIBRARIES="-lm -ldl"
+          cmake --build build -j
+      - name: Unit tests
+        run: ctest --test-dir build --output-on-failure
+      - name: Accuracy
+        run: |
+          python3 tests/make_songs.py build/songs 12
+          python3 tests/evaluate.py build/twintune build/songs build/eval.db --strict
+      - name: Package and portable archive
+        run: |
+          scripts/package-linux.sh
+          sudo apt-get install -qy ./build/packages/*.deb
+          twintune --help
+          sudo apt-get remove -qy twintune
+          mkdir build/unpacked && tar -C build/unpacked -xzf build/packages/*-portable.tar.gz
+          build/unpacked/twintune/twintune --help
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: twintune-linux-x86_64
+          path: build/packages/*
+          if-no-files-found: error

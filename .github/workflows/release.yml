@@ -1,0 +1,51 @@
+name: Release
+# A tag vMAJOR.MINOR.PATCH builds, tests and publishes the downloads. The tag must match the version in
+# CMakeLists.txt and CHANGELOG.md must have a section for it: that section becomes the release notes.
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: read
+jobs:
+  check:
+    name: Check version and changelog
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          grep -q "^project(Twintune VERSION ${GITHUB_REF_NAME#v} " CMakeLists.txt || { echo "::error::$GITHUB_REF_NAME does not match CMakeLists.txt"; exit 1; }
+          bash .github/scripts/changelog-section.sh "${GITHUB_REF_NAME#v}" CHANGELOG.md
+  build:
+    needs: check
+    uses: ./.github/workflows/build.yml
+  publish:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: twintune-*
+          path: packages
+          merge-multiple: true
+      # The first line checks the macOS files, the second covers every file.
+      - run: |
+          cd packages && sha256sum -c SHA256SUMS.txt && rm SHA256SUMS.txt
+          test "$(ls | wc -l)" = 6 && sha256sum * > ../SHA256SUMS.txt && mv ../SHA256SUMS.txt .
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            packages/twintune-*
+      # A draft until every file is uploaded.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          bash .github/scripts/changelog-section.sh "$V" CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Twintune $V" --notes-file notes.md packages/*
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest

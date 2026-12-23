@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to this project are documented here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
+this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-12-24
+
+First public release: the app for Macs with Apple Silicon (macOS 14 or newer) and the command line version for macOS, Windows and Linux.
+
+### Added
+
+- **Duplicate search by audio**: same recording (*Precise*), similar music (*Content*), artist and title (*Tags*), and copies at another speed or key.
+- **One list**: each reference song with all its similar songs, the closest first. Results appear while the analysis runs.
+- **Mark Duplicates**: marks the lower-quality copies by criteria you put in order.
+- **Player** that switches between two copies at the same point of the song, with matched volume.
+- **Quality report**: rating, real bandwidth, clipping, clicks, and files made from a lossy source.
+- **History** of the files moved or sent to the Trash, with restore.
+- **Tag editor**, spectrograms, CSV export, Touch Bar controls. English and Italian.
+- **Installer and portable downloads** for each system: `.pkg` and `.zip` for macOS, `.exe` and `.zip` for Windows, `.deb` and `.tar.gz` for Linux.
+
+### Known limits
+
+- Windows and Linux have the command line version only.
+- The packages are not signed: macOS and Windows ask for confirmation the first time ([steps](https://github.com/angeloruggieri/twintune#install)).
+- Ogg Vorbis, APE, WavPack, Musepack, TTA, WMA and tag editing need `ffmpeg`. On Windows and Linux every format does.
+- The thresholds were tuned on generated songs and may need adjusting for your library.

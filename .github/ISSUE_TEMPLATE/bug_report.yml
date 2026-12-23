@@ -1,0 +1,45 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what you got. Screenshots help. Please do not attach copyrighted songs.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Twintune version
+      description: Twintune → About Twintune, or the name of the downloaded file.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      placeholder: "MacBook Air M2, macOS 26.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Search results (missing or wrong matches)
+        - Quality report
+        - List / table / inspector
+        - Player
+        - Trash, move, history
+        - Tags
+        - Touch Bar
+        - Command line
+        - Installer / portable zip
+        - Other
+  - type: textarea
+    id: pair
+    attributes:
+      label: For missing or wrong matches
+      description: Format, bitrate and length of the two songs, the percentages shown, and how the two versions differ.

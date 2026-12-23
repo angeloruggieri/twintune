@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Twintune</title>
+  <meta name="description" content="A Mac app that finds duplicate and similar songs by comparing their audio.">
+  <meta property="og:title" content="Twintune">
+  <meta property="og:description" content="A Mac app that finds duplicate and similar songs by comparing their audio.">
+  <meta property="og:image" content="https://angeloruggieri.github.io/twintune/img/list-en-dark.png">
+  <meta property="og:type" content="website">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230071e3'/%3E%3Cpath d='M8 13v6M12 9v14M16 12v8M20 9v14M24 13v6' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top">Twintune</a>
+    <nav class="nav-links">
+      <a href="#how" data-i18n="nav.how">How it works</a>
+      <a href="#quality" data-i18n="nav.quality">Quality</a>
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="https://github.com/angeloruggieri/twintune">GitHub</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="it" aria-pressed="false">IT</button>
+    </div>
+    <a href="#download" class="btn btn-small" data-i18n="nav.download">Download</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <h1 class="hero-name">Twintune</h1>
+    <p class="hero-tag" data-i18n="hero.title">Find the duplicates in your music library.</p>
+    <p class="lead" data-i18n="hero.lead">A Mac app that compares the audio of your songs, lists copies and similar versions, and shows which file has the best quality.</p>
+    <div class="cta">
+      <a class="btn btn-dl" href="https://github.com/angeloruggieri/twintune/releases/latest" data-dl="pkg"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7.5 8 11l3.5-3.5M3 13.5h10"/></svg><span data-i18n="dl.mac">Download for macOS</span></a>
+      <a href="#how" class="link" data-i18n="hero.how">See how it works ›</a>
+    </div>
+    <p class="note" data-i18n="hero.req">macOS 14 or newer, Apple Silicon. Command line version for Windows and Linux.</p>
+    <figure class="shot"><picture data-shot="list"><source srcset="img/list-en-dark.png" media="(prefers-color-scheme: dark)"><img src="img/list-en-light.png" width="1760" height="1074" alt="Twintune: a song with its copies, their similarity and the comparison with the reference" data-alt="alt.list"></picture></figure>
+  </section>
+
+  <section class="band band-alt" id="how">
+    <div class="wrap">
+      <div class="center narrow">
+        <p class="eyebrow" data-i18n="how.eyebrow">How it works</p>
+        <h2 data-i18n="how.title">Two measures of similarity.</h2>
+        <p class="body" data-i18n="how.body">Precise recognises the same recording in any format. Content compares the harmony, so it also finds live versions and covers. These are the results for five files compared with the original FLAC.</p>
+      </div>
+      <div class="files">
+        <div class="file files-head"><span>Nordlicht - Glasshaus.flac</span><span>Precise</span><span>Content</span></div>
+        <div class="file"><span class="file-name"><b>Nordlicht - Glasshaus - WEB.mp3</b><span data-i18n="f.web">MP3, 192 kbit/s</span></span><span class="meter" style="--v:99" data-label="Precise"><i></i><em>99%</em></span><span class="meter" style="--v:100" data-label="Content"><i></i><em>100%</em></span></div>
+        <div class="file"><span class="file-name"><b>Nordlicht - Glasshaus (1).mp3</b><span data-i18n="f.one">MP3, 128 kbit/s</span></span><span class="meter" style="--v:96" data-label="Precise"><i></i><em>96%</em></span><span class="meter" style="--v:100" data-label="Content"><i></i><em>100%</em></span></div>
+        <div class="file"><span class="file-name"><b>Nordlicht - Glasshaus [cut].mp3</b><span data-i18n="f.cut">The first 7 seconds are missing</span></span><span class="meter" style="--v:80" data-label="Precise"><i></i><em>80%</em></span><span class="meter" style="--v:99" data-label="Content"><i></i><em>99%</em></span></div>
+        <div class="file"><span class="file-name"><b>Nordlicht - Glasshaus (Live).mp3</b><span data-i18n="f.live">2% slower</span></span><span class="meter low" style="--v:47" data-label="Precise"><i></i><em>47%</em></span><span class="meter" style="--v:96" data-label="Content"><i></i><em>96%</em></span></div>
+        <div class="file"><span class="file-name"><b>Nordlicht - Glasshaus (Cover).mp3</b><span data-i18n="f.cover">Another arrangement</span></span><span class="meter low" style="--v:0" data-label="Precise"><i></i><em>0%</em></span><span class="meter" style="--v:89" data-label="Content"><i></i><em>89%</em></span></div>
+      </div>
+      <p class="note" data-i18n="how.note">Measured with Twintune on a generated song. By default a pair is listed from 65% Precise or 85% Content.</p>
+    </div>
+  </section>
+
+  <section class="band" id="choose">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow" data-i18n="mark.eyebrow">Mark Duplicates</p>
+        <h2 data-i18n="mark.title">Decide which file to keep.</h2>
+        <p class="body" data-i18n="mark.body">Put the criteria in order: quality, tags, format, bitrate, folder, date. Twintune marks the other copies, and you check the list before moving them to the Trash.</p>
+      </div>
+      <figure class="shot"><picture data-shot="mark"><source srcset="img/mark-en-dark.png" media="(prefers-color-scheme: dark)"><img src="img/mark-en-light.png" width="1520" height="978" alt="Mark Duplicates: required conditions and criteria" data-alt="alt.mark" loading="lazy"></picture></figure>
+    </div>
+  </section>
+
+  <section class="band band-alt" id="quality">
+    <div class="wrap">
+      <div class="center narrow">
+        <p class="eyebrow" data-i18n="q.eyebrow">Quality</p>
+        <h2 data-i18n="q.title">A rating for every song.</h2>
+        <p class="body" data-i18n="q.body">The rating uses real bandwidth, bitrate, clipping and other defects. A FLAC made from an MP3, or a 320 kbit/s file made from a 128, gets a lower rating.</p>
+      </div>
+      <figure class="shot"><picture data-shot="quality"><source srcset="img/quality-en-dark.png" media="(prefers-color-scheme: dark)"><img src="img/quality-en-light.png" width="1760" height="1074" alt="The quality report with a rating for each song" data-alt="alt.quality" loading="lazy"></picture></figure>
+    </div>
+  </section>
+
+  <section class="band" id="features">
+    <div class="wrap">
+      <div class="center narrow">
+        <h2 data-i18n="feat.title">Features</h2>
+      </div>
+      <div class="grid">
+        <article><svg class="feat-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><h3 data-i18n="feat.live.t">Results during the analysis</h3><p data-i18n="feat.live.b">Listen, mark and move files while the rest of the library is still being analysed.</p></article>
+        <article><svg class="feat-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/></svg><h3 data-i18n="feat.listen.t">Compare by ear</h3><p data-i18n="feat.listen.b">Space switches between two copies at the same point of the song, with matched volume.</p></article>
+        <article><svg class="feat-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8.5 8.5 0 1 1 16 0"/><path d="M12 15l4-5"/></svg><h3 data-i18n="feat.speed.t">Other speeds and keys</h3><p data-i18n="feat.speed.b">Finds copies up to 10% faster or slower, or up to two semitones away.</p></article>
+        <article><svg class="feat-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9a1.5 1.5 0 0 0-1.5-1.5H11L9 5H4.5A1.5 1.5 0 0 0 3 6.5z"/></svg><h3 data-i18n="feat.groups.t">Folder groups</h3><p data-i18n="feat.groups.b">Compare new downloads with your library without comparing the library with itself.</p></article>
+        <article><svg class="feat-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><h3 data-i18n="feat.hist.t">History and restore</h3><p data-i18n="feat.hist.b">Files moved or sent to the Trash are listed in the history and can be put back.</p></article>
+        <article><svg class="feat-ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></svg><h3 data-i18n="feat.cache.t">Small cache</h3><p data-i18n="feat.cache.b">About 9 KB per song. The next search analyses only new and changed files.</p></article>
+        <article><svg class="feat-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.5v-8h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.3"/></svg><h3 data-i18n="feat.tags.t">Tag editor</h3><p data-i18n="feat.tags.b">Edit several songs together, or copy the tags from a similar song.</p></article>
+        <article><svg class="feat-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8" width="19" height="8" rx="2"/><path d="M6 12h2M11 12h7"/></svg><h3 data-i18n="feat.bar.t">Keyboard and Touch Bar</h3><p data-i18n="feat.bar.b">The main commands have a shortcut, and Touch Bar controls on the Macs that have one.</p></article>
+        <article><svg class="feat-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><h3 data-i18n="feat.priv.t">No network connection</h3><p data-i18n="feat.priv.b">The analysis runs on your Mac. The app opens no network connection.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="download">
+    <div class="wrap">
+      <div class="center narrow">
+        <h2 data-i18n="dl.title">Free and open source.</h2>
+        <p class="body" data-i18n="dl.body">The installer puts Twintune in Applications. The portable version runs from any folder and keeps its data there.</p>
+      </div>
+      <div class="get">
+        <div class="get-row">
+          <a class="btn btn-big" href="https://github.com/angeloruggieri/twintune/releases/latest" data-dl="pkg"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7.5 8 11l3.5-3.5M3 13.5h10"/></svg><span data-i18n="dl.pkg">Installer</span></a>
+          <a class="link" href="https://github.com/angeloruggieri/twintune/releases/latest" data-dl="zip"><span data-i18n="dl.zip">Portable version (.zip)</span> ›</a>
+        </div>
+        <p class="get-pkg">macOS 14+ · Apple Silicon<span data-version></span></p>
+      </div>
+      <div class="systems">
+        <div class="system"><div><strong>Windows</strong><span data-i18n="sys.cli">Command line version</span></div><p><a href="https://github.com/angeloruggieri/twintune/releases/latest" data-dl="exe">Installer</a><a href="https://github.com/angeloruggieri/twintune/releases/latest" data-dl="winzip">Portable</a></p></div>
+        <div class="system"><div><strong>Linux</strong><span data-i18n="sys.cli">Command line version</span></div><p><a href="https://github.com/angeloruggieri/twintune/releases/latest" data-dl="deb">.deb</a><a href="https://github.com/angeloruggieri/twintune/releases/latest" data-dl="tar">Portable</a></p></div>
+        <div class="system"><div><strong data-i18n="sys.app">App for Windows and Linux</strong></div><span class="soon">Coming soon</span></div>
+      </div>
+      <p class="fine" data-i18n="dl.fine">The packages are not signed, so macOS and Windows block them the first time: <a href="https://github.com/angeloruggieri/twintune#install">steps in the README</a>. Every release includes SHA-256 checksums and a build attestation.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span data-i18n="foot.license">MIT License.</span>
+    <nav>
+      <a href="https://github.com/angeloruggieri/twintune">GitHub</a>
+      <a href="https://github.com/angeloruggieri/twintune/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/angeloruggieri/twintune/issues" data-i18n="foot.issues">Report an issue</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>
