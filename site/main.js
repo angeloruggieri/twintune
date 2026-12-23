@@ -1,4 +1,4 @@
-// Twintune website: EN/IT toggle and download links.
+// Twintune website: EN/IT toggle.
 // English lives in the HTML (readable without JS); this file holds the Italian.
 (function () {
   "use strict";
@@ -97,20 +97,4 @@
     });
   });
   setLang(stored() || ((navigator.language || "").toLowerCase().indexOf("it") === 0 ? "it" : "en"));
-
-  // The buttons open the release page; once GitHub answers they point straight at the files.
-  if (!window.fetch) return;
-  var FILES = { pkg: /-macos-arm64\.pkg$/, zip: /-macos-arm64-portable\.zip$/, exe: /-setup\.exe$/, winzip: /-windows-x64-portable\.zip$/,
-    deb: /\.deb$/, tar: /-linux-x86_64-portable\.tar\.gz$/ };
-  fetch("https://api.github.com/repos/angeloruggieri/twintune/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (rel) {
-      if (!rel || !rel.assets) return;
-      document.querySelector("[data-version]").textContent = " · " + rel.tag_name;
-      document.querySelectorAll("[data-dl]").forEach(function (b) {
-        var f = rel.assets.filter(function (a) { return FILES[b.getAttribute("data-dl")].test(a.name); })[0];
-        if (f) b.href = f.browser_download_url;
-      });
-    })
-    .catch(function () { /* the release page stays */ });
 })();
