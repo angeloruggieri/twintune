@@ -17,7 +17,7 @@ python3 tests/evaluate.py dist/twintune build/songs build/eval.db --strict
 scripts/self-test-macos.sh build/songs     # drives the real app
 ```
 
-Installer and portable zip:
+Disk image and portable zip:
 
 ```bash
 scripts/package-macos.sh && scripts/check-packages-macos.sh   # build/packages
@@ -45,7 +45,7 @@ ctest --test-dir build -C Release
 | `core/src/platform_*.cpp` | Everything specific to one operating system |
 | `cli/` | Command line |
 | `app/macos/` | Swift interface (AppKit and SwiftUI) |
-| `packaging/` | Files used by the Windows and Linux packages |
+| `packaging/` | Files used by the packages |
 | `tests/` | Unit tests, song generator, accuracy evaluation, file corruption |
 | `site/` | Project website |
 

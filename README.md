@@ -41,7 +41,7 @@
 
 | System | Package |
 |---|---|
-| macOS 14 or newer, Apple Silicon | `…-macos-arm64.pkg`, the installer |
+| macOS 14 or newer, Apple Silicon | `…-macos-arm64.dmg`: open it and drag Twintune to Applications |
 | | `…-macos-arm64-portable.zip`, no installation; includes the command line version |
 | Windows 10 or newer, x64 | `…-windows-x64-setup.exe` or `…-windows-x64-portable.zip`: command line version |
 | Linux, x86-64 | `…-linux-amd64.deb` or `…-linux-x86_64-portable.tar.gz`: command line version |
@@ -50,7 +50,7 @@
 Get them from the [releases page](https://github.com/angeloruggieri/twintune/releases/latest). The packages are not
 signed, so the system blocks them the first time:
 
-- **macOS, installer**: open the `.pkg`, close the warning, then choose **System Settings → Privacy & Security → Open Anyway**.
+- **macOS, disk image**: open Twintune from Applications, close the warning, then choose **System Settings → Privacy & Security → Open Anyway**.
 - **macOS, portable**: unzip, move the `Twintune` folder where you want to keep it, then run this in Terminal from inside the folder:
 
   ```bash
@@ -66,7 +66,7 @@ editing need [`ffmpeg`](https://ffmpeg.org) (`brew install ffmpeg`). On Windows 
 
 | | Data | To uninstall |
 |---|---|---|
-| **macOS installer** | `~/Library/Application Support/Twintune` | Delete the app and that folder |
+| **macOS, in Applications** | `~/Library/Application Support/Twintune` | Delete the app and that folder |
 | **macOS portable** | `Twintune Data`, next to the app | Delete the folder |
 | **Command line** | `twintune-cache.db`, in the current folder or where `--cache` says | Windows Settings, `apt remove twintune`, or delete the folder |
 
@@ -153,7 +153,7 @@ MIT ([LICENSE](LICENSE)).
 
 | Sistema | Pacchetto |
 |---|---|
-| macOS 14 o successivo, Apple Silicon | `…-macos-arm64.pkg`, l'installer |
+| macOS 14 o successivo, Apple Silicon | `…-macos-arm64.dmg`: aprilo e trascina Twintune in Applicazioni |
 | | `…-macos-arm64-portable.zip`, senza installazione; include la versione a riga di comando |
 | Windows 10 o successivo, x64 | `…-windows-x64-setup.exe` o `…-windows-x64-portable.zip`: versione a riga di comando |
 | Linux, x86-64 | `…-linux-amd64.deb` o `…-linux-x86_64-portable.tar.gz`: versione a riga di comando |
@@ -162,7 +162,7 @@ MIT ([LICENSE](LICENSE)).
 Si scaricano dalla [pagina delle release](https://github.com/angeloruggieri/twintune/releases/latest). I pacchetti non sono
 firmati, quindi il sistema li blocca la prima volta:
 
-- **macOS, installer**: apri il `.pkg`, chiudi l'avviso, poi scegli **Impostazioni di Sistema → Privacy e sicurezza → Apri comunque**.
+- **macOS, immagine disco**: apri Twintune da Applicazioni, chiudi l'avviso, poi scegli **Impostazioni di Sistema → Privacy e sicurezza → Apri comunque**.
 - **macOS, portable**: estrai lo zip, sposta la cartella `Twintune` dove vuoi tenerla, poi esegui nel Terminale, dall'interno della cartella:
 
   ```bash
@@ -178,7 +178,7 @@ modifica dei tag serve [`ffmpeg`](https://ffmpeg.org) (`brew install ffmpeg`). S
 
 | | Dati | Per disinstallare |
 |---|---|---|
-| **macOS, installer** | `~/Library/Application Support/Twintune` | Elimina l'app e questa cartella |
+| **macOS, in Applicazioni** | `~/Library/Application Support/Twintune` | Elimina l'app e questa cartella |
 | **macOS, portable** | `Twintune Data`, accanto all'app | Elimina la cartella |
 | **Riga di comando** | `twintune-cache.db`, nella cartella corrente o dove indica `--cache` | Impostazioni di Windows, `apt remove twintune`, oppure elimina la cartella |
 

@@ -1,42 +1,19 @@
 #!/bin/bash
-# Makes the two downloads for macOS from dist/ (run build-macos.sh first): an installer (.pkg) and a
-# portable .zip, both in build/packages. SPDX-License-Identifier: MIT
+# Makes the two downloads for macOS from dist/ (run build-macos.sh first): a disk image (.dmg) and a
+# portable .zip, both in build/packages. Needs Python 3. SPDX-License-Identifier: MIT
 set -euo pipefail
 cd "$(dirname "$0")/.."
 V=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" dist/Twintune.app/Contents/Info.plist)
 OUT=build/packages; W=build/package-work; NAME="twintune-$V-macos-arm64"
-rm -rf "$OUT" "$W"; mkdir -p "$OUT" "$W/root" "$W/portable/Twintune" "$W/resources"
+rm -rf "$OUT" "$W"; mkdir -p "$OUT" "$W/portable/Twintune"
 codesign --verify --strict dist/Twintune.app
 
-# Installer: Twintune.app in /Applications.
-ditto dist/Twintune.app "$W/root/Twintune.app"
-# Not relocatable: otherwise the Installer would replace any other copy of the app it finds on the disk.
-cat > "$W/components.plist" <<XML
-<?xml version="1.0" encoding="UTF-8"?>
-<plist version="1.0"><array><dict>
-  <key>RootRelativeBundlePath</key><string>Twintune.app</string>
-  <key>BundleIsRelocatable</key><false/>
-  <key>BundleIsVersionChecked</key><false/>
-  <key>BundleHasStrictIdentifier</key><true/>
-  <key>BundleOverwriteAction</key><string>upgrade</string>
-</dict></array></plist>
-XML
-pkgbuild --root "$W/root" --component-plist "$W/components.plist" --identifier org.twintune.app \
-  --version "$V" --install-location /Applications "$W/Twintune.pkg" >/dev/null
-cp LICENSE "$W/resources/LICENSE.txt"
-cat > "$W/distribution.xml" <<XML
-<?xml version="1.0" encoding="utf-8"?>
-<installer-gui-script minSpecVersion="2">
-  <title>Twintune $V</title>
-  <license file="LICENSE.txt"/>
-  <options customize="never" require-scripts="false" hostArchitectures="arm64" rootVolumeOnly="true"/>
-  <volume-check><allowed-os-versions><os-version min="14.0"/></allowed-os-versions></volume-check>
-  <choices-outline><line choice="app"/></choices-outline>
-  <choice id="app" title="Twintune"><pkg-ref id="org.twintune.app"/></choice>
-  <pkg-ref id="org.twintune.app" version="$V">Twintune.pkg</pkg-ref>
-</installer-gui-script>
-XML
-productbuild --distribution "$W/distribution.xml" --resources "$W/resources" --package-path "$W" "$OUT/$NAME.pkg" >/dev/null
+# Disk image: Twintune.app beside a link to the Applications folder.
+if [ ! -x build/dmg-venv/bin/dmgbuild ]; then
+  python3 -m venv build/dmg-venv && build/dmg-venv/bin/pip install --quiet --disable-pip-version-check dmgbuild==2.0.0
+fi
+swiftc -module-cache-path build/module-cache packaging/dmg_background.swift -o "$W/dmg_background" && "$W/dmg_background" "$W/background.tiff"
+build/dmg-venv/bin/dmgbuild -s packaging/dmg_settings.py -D app=dist/Twintune.app -D background="$W/background.tiff" Twintune "$OUT/$NAME.dmg" >/dev/null
 
 # Portable: the app keeps its data in the folder it is in. The command line tool is included.
 P="$W/portable/Twintune"
@@ -60,4 +37,4 @@ il comando qui sopra. I dati restano in "Twintune Data". Per rimuovere Twintune,
 https://github.com/angeloruggieri/twintune
 TXT
 ditto -c -k --norsrc --keepParent "$P" "$OUT/$NAME-portable.zip"
-(cd "$OUT" && shasum -a 256 *.pkg *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)
+(cd "$OUT" && shasum -a 256 *.dmg *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)

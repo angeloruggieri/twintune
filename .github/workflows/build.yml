@@ -31,7 +31,7 @@ jobs:
         run: build/venv/bin/python tests/evaluate.py dist/twintune build/songs build/eval.db --strict
       - name: Self-test of the app
         run: scripts/self-test-macos.sh build/songs
-      - name: Installer and portable zip
+      - name: Disk image and portable zip
         run: scripts/package-macos.sh && scripts/check-packages-macos.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
