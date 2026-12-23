@@ -48,13 +48,17 @@ def save(path, x):
 def ff(src, dst, *args):
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", src, *args, dst], check=True)
 
+# Some builds of ffmpeg only have their own Vorbis encoder.
+VORBIS = ["-c:a", "libvorbis", "-q:a", "2"] if "libvorbis" in subprocess.run(["ffmpeg", "-v", "error", "-encoders"], capture_output=True, text=True).stdout \
+    else ["-c:a", "vorbis", "-strict", "-2", "-b:a", "96k"]
+
 def main(root, count):
     os.makedirs(root + "/A", exist_ok=True); os.makedirs(root + "/B", exist_ok=True)
     def one(i):
         secs = 60 + (i * 37) % 120; x = song(i + 1, secs); w = f"{root}/A/song{i:02d}.wav"; save(w, x)
         tag = ["-metadata", f"artist=Artist {chr(65 + i % 26)}{i}", "-metadata", f"title=Melody number {i * 7 + 3}", "-metadata", "album=Test"]
         v = {"flac.flac": [], "mp3_320.mp3": ["-b:a", "320k"], "mp3_128.mp3": ["-b:a", "128k"], "aac_96.m4a": ["-c:a", "aac", "-b:a", "96k"],
-             "ogg.ogg": ["-c:a", "libvorbis", "-q:a", "2"], "opus.opus": ["-c:a", "libopus", "-b:a", "64k"],
+             "ogg.ogg": VORBIS, "opus.opus": ["-c:a", "libopus", "-b:a", "64k"],
              "quiet48k.mp3": ["-af", "volume=-9dB,aresample=48000", "-b:a", "192k"], "eq.mp3": ["-af", "bass=g=6,treble=g=-5", "-b:a", "192k"],
              "comp.mp3": ["-af", "acompressor=threshold=0.1:ratio=6:makeup=4,alimiter", "-b:a", "192k"],
              "delay.mp3": ["-af", "adelay=3517:all=1", "-b:a", "192k"], "cut.mp3": ["-ss", "7.3", "-b:a", "192k"], "wavpack.wv": []}
