@@ -19,6 +19,31 @@ pub fn find_ffmpeg() -> Option<PathBuf> {
     beside.into_iter().chain(std::env::split_paths(&std::env::var_os("PATH")?).map(|d| d.join(name))).find(|p| p.is_file())
 }
 
+/// An FFmpeg installed while we, or the installer that started us, were already running is in the
+/// user's PATH but not in ours: take it from the registry.
+#[cfg(windows)]
+pub fn refresh_path() {
+    if find_ffmpeg().is_some() {
+        return;
+    }
+    let mut c = Command::new("reg");
+    c.args(["query", r"HKCU\Environment", "/v", "Path"]);
+    std::os::windows::process::CommandExt::creation_flags(&mut c, 0x0800_0000); // no console window
+    let Ok(out) = c.output() else { return };
+    let text = String::from_utf8_lossy(&out.stdout);
+    let Some(user) = text.lines().find_map(|l| l.split_once("_SZ").map(|(_, v)| v.trim().to_string())) else { return };
+    let mut dirs: Vec<PathBuf> = std::env::var_os("PATH").map(|p| std::env::split_paths(&p).collect()).unwrap_or_default();
+    dirs.extend(std::env::split_paths(&user));
+    if let Some(local) = std::env::var_os("LOCALAPPDATA") {
+        dirs.push(PathBuf::from(local).join(r"Microsoft\WinGet\Links"));
+    }
+    if let Ok(path) = std::env::join_paths(dirs) {
+        std::env::set_var("PATH", path);
+    }
+}
+#[cfg(not(windows))]
+pub fn refresh_path() {}
+
 /// The whole song as 16 bit stereo.
 pub fn decode(path: &str) -> Option<Vec<i16>> {
     let mut c = Command::new(find_ffmpeg()?);

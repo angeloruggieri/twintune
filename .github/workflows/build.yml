@@ -163,4 +163,25 @@ jobs:
         with:
           name: twintune-app-${{ runner.os == 'Windows' && 'windows-x64' || 'linux-x86_64' }}
           path: app/desktop/src-tauri/target/release/bundle/downloads/*
+  # On a system without FFmpeg, the installer of the app has to bring it.
+  installer:
+    name: App installer (Windows)
+    needs: desktop
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: twintune-app-windows-x64
+          path: app
+      - name: Install, check FFmpeg, uninstall
+        shell: pwsh
+        run: |
+          if (Get-Command ffmpeg -ErrorAction SilentlyContinue) { throw 'this system already has ffmpeg: the check proves nothing' }
+          Start-Process (Get-Item app\*-setup.exe).FullName -ArgumentList '/S' -Wait
+          if (-not (Test-Path "$env:LOCALAPPDATA\Twintune\twintune-app.exe")) { throw 'app not installed' }
+          $found = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet" -Recurse -Filter ffmpeg.exe -ErrorAction SilentlyContinue
+          if (-not $found) { throw 'ffmpeg not installed' }
+          & $found[0].FullName -version
+          Start-Process "$env:LOCALAPPDATA\Twintune\uninstall.exe" -ArgumentList '/S' -Wait
           if-no-files-found: error

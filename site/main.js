@@ -55,7 +55,7 @@
     "dl.zip": "Versione portable (.zip)",
     "sys.cli": "Versione a riga di comando",
     "sys.app": "App per Windows e Linux",
-    "sys.ffmpeg": "Richiede ffmpeg",
+    "sys.ffmpeg": "AppImage: richiede ffmpeg",
     "dl.fine": "I pacchetti non sono firmati, quindi macOS e Windows li bloccano la prima volta: <a href=\"https://github.com/angeloruggieri/twintune#installazione\">passaggi nel README</a>. Ogni release include i checksum SHA-256 e un’attestazione di build.",
     "foot.license": "Licenza MIT.",
     "foot.issues": "Segnala un problema"

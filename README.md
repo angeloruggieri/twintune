@@ -66,7 +66,7 @@ signed, so the system blocks them the first time:
 Releases include SHA-256 checksums and a build attestation: `gh attestation verify <file> --repo angeloruggieri/twintune`.
 
 macOS reads MP3, AAC, ALAC, FLAC, WAV, AIFF and Opus by itself. Ogg Vorbis, APE, WavPack, Musepack, TTA, WMA and tag
-editing need [`ffmpeg`](https://ffmpeg.org) (`brew install ffmpeg`). On Windows (`winget install ffmpeg`) and Linux `ffmpeg` is always needed.
+editing need [`ffmpeg`](https://ffmpeg.org) (`brew install ffmpeg`). Windows and Linux always need `ffmpeg`: the app installer for Windows (through `winget`) and the app `.deb` install it with the app. With the AppImage and the command line version install it yourself (`winget install ffmpeg`, `sudo apt install ffmpeg`).
 
 | | Data | To uninstall |
 |---|---|---|
@@ -184,7 +184,7 @@ firmati, quindi il sistema li blocca la prima volta:
 Ogni release include i checksum SHA-256 e un'attestazione di build: `gh attestation verify <file> --repo angeloruggieri/twintune`.
 
 macOS legge da solo MP3, AAC, ALAC, FLAC, WAV, AIFF e Opus. Per Ogg Vorbis, APE, WavPack, Musepack, TTA, WMA e per la
-modifica dei tag serve [`ffmpeg`](https://ffmpeg.org) (`brew install ffmpeg`). Su Windows (`winget install ffmpeg`) e Linux `ffmpeg` serve sempre.
+modifica dei tag serve [`ffmpeg`](https://ffmpeg.org) (`brew install ffmpeg`). Su Windows e Linux `ffmpeg` serve sempre: l'installer dell'app per Windows (tramite `winget`) e il `.deb` dell'app lo installano insieme all'app. Con l'AppImage e la versione a riga di comando va installato a mano (`winget install ffmpeg`, `sudo apt install ffmpeg`).
 
 | | Dati | Per disinstallare |
 |---|---|---|

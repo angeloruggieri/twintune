@@ -254,6 +254,7 @@ fn start(app: &AppHandle, shared: &Arc<App>, duplicates: bool, force: bool) -> V
         };
         return alert(l!("No folder to scan", "Nessuna cartella da analizzare"), text);
     }
+    player::refresh_path();
     if player::find_ffmpeg().is_none() {
         let how = if cfg!(windows) { "winget install ffmpeg" } else { "sudo apt install ffmpeg" };
         return alert(
@@ -918,6 +919,7 @@ fn window(app: &AppHandle, label: &str, url: &str, title: &str, width: f64, heig
 }
 
 fn main() {
+    player::refresh_path();
     let dir = support::data_dir();
     let load = |name: &str| std::fs::read(dir.join(name)).ok();
     let settings: Settings = load("settings.json").and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_default();

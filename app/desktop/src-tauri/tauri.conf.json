@@ -16,6 +16,7 @@
     "targets": ["nsis", "deb", "appimage"],
     "icon": ["icons/icon.png", "icons/icon.ico"],
     "category": "Music",
-    "linux": { "deb": { "depends": ["ffmpeg"] } }
+    "linux": { "deb": { "depends": ["ffmpeg"] } },
+    "windows": { "nsis": { "installerHooks": "installer.nsh" } }
   }
 }

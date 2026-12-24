@@ -11,7 +11,7 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
-- **App for Windows and Linux**, with the screens of the macOS app: installer for Windows, `.deb` and AppImage for Linux. It needs `ffmpeg`. The Touch Bar is the only macOS feature it does not have.
+- **App for Windows and Linux**, with the screens of the macOS app: installer for Windows, `.deb` and AppImage for Linux. The installer and the `.deb` also install `ffmpeg`, which the app needs; with the AppImage install it yourself. The Touch Bar is the only macOS feature it does not have.
 
 ## [1.0.1] - 2026-12-24
 
