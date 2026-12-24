@@ -182,7 +182,6 @@ h3 { font-size: 21px; line-height: 1.2; font-weight: 600; margin-bottom: 8px; }
 .system div span { display: block; }
 .system p { margin: 0; display: flex; gap: 20px; }
 .system span { color: var(--fg-muted); font-size: 15px; }
-.system .soon { white-space: nowrap; font-size: 13px; font-weight: 600; border: 1px solid var(--line); border-radius: 980px; padding: 5px 12px; }
 
 /* ---------- Atmosphere: line art, glows, grain ---------- */
 .hero { position: relative; overflow: hidden; isolation: isolate; }

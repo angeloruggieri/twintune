@@ -36,7 +36,7 @@ jobs:
       # The first line checks the macOS files, the second covers every file.
       - run: |
           cd packages && sha256sum -c SHA256SUMS.txt && rm SHA256SUMS.txt
-          test "$(ls | wc -l)" = 6 && sha256sum * > ../SHA256SUMS.txt && mv ../SHA256SUMS.txt .
+          test "$(ls | wc -l)" = 9 && sha256sum * > ../SHA256SUMS.txt && mv ../SHA256SUMS.txt .
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |

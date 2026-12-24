@@ -119,8 +119,7 @@ jobs:
           name: twintune-linux-x86_64
           path: build/packages/*
           if-no-files-found: error
-  # The app for Windows and Linux. Its artifacts do not start with "twintune-": releases do not
-  # include them yet.
+  # The app for Windows and Linux.
   desktop:
     name: App (${{ matrix.os }})
     strategy:
@@ -145,11 +144,23 @@ jobs:
         run: |
           cargo install tauri-cli --version "^2" --locked
           cargo tauri build ${{ runner.os == 'Windows' && '--bundles nsis' || '--bundles deb,appimage' }}
+      # The .deb of the command line version is already called "twintune": the app takes another
+      # package name, so that both can be installed.
+      - name: Name the downloads
+        shell: bash
+        run: |
+          v=$(sed -n 's/^project(Twintune VERSION \([0-9.]*\).*/\1/p' ../../../CMakeLists.txt)
+          cd target/release/bundle && mkdir downloads
+          if [ "$RUNNER_OS" = Windows ]; then
+            cp nsis/*-setup.exe "downloads/twintune-app-$v-windows-x64-setup.exe"
+          else
+            dpkg-deb -R deb/*.deb deb-tree
+            sed -i 's/^Package: .*/Package: twintune-app/' deb-tree/DEBIAN/control
+            dpkg-deb --root-owner-group --build deb-tree "downloads/twintune-app-$v-linux-amd64.deb"
+            cp appimage/*.AppImage "downloads/twintune-app-$v-linux-x86_64.AppImage"
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: app-${{ matrix.os }}
-          path: |
-            app/desktop/src-tauri/target/release/bundle/nsis/*.exe
-            app/desktop/src-tauri/target/release/bundle/deb/*.deb
-            app/desktop/src-tauri/target/release/bundle/appimage/*.AppImage
+          name: twintune-app-${{ runner.os == 'Windows' && 'windows-x64' || 'linux-x86_64' }}
+          path: app/desktop/src-tauri/target/release/bundle/downloads/*
           if-no-files-found: error

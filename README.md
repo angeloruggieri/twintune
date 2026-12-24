@@ -13,7 +13,7 @@
 [![Downloads](https://img.shields.io/github/downloads/angeloruggieri/twintune/total?label=downloads)](https://github.com/angeloruggieri/twintune/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![macOS](https://img.shields.io/badge/macOS-14%2B%20Apple%20Silicon-302e31?logo=apple)
-![Windows and Linux](https://img.shields.io/badge/Windows%20%7C%20Linux-command%20line-lightgrey)
+![Windows and Linux](https://img.shields.io/badge/Windows%20%7C%20Linux-x64-lightgrey)
 
 [![Build](https://github.com/angeloruggieri/twintune/actions/workflows/build.yml/badge.svg)](https://github.com/angeloruggieri/twintune/actions/workflows/build.yml)
 
@@ -37,7 +37,7 @@
 | **Trash and history** | Marked files go to the Trash or to a folder. The history window puts them back. |
 | **Folder groups** | Compare new downloads with your library without comparing the library with itself. |
 | **Cache** | Songs already analysed are not analysed again. About 9 KB per song. |
-| **Extras** | Tag editor, spectrograms, CSV export, Touch Bar, English and Italian. |
+| **Extras** | Tag editor, spectrograms, CSV export, English and Italian; Touch Bar on macOS. |
 
 ### Install
 
@@ -45,9 +45,10 @@
 |---|---|
 | macOS 14 or newer, Apple Silicon | `…-macos-arm64.dmg`: open it and drag Twintune to Applications |
 | | `…-macos-arm64-portable.zip`, no installation; includes the command line version |
-| Windows 10 or newer, x64 | `…-windows-x64-setup.exe` or `…-windows-x64-portable.zip`: command line version |
-| Linux, x86-64 | `…-linux-amd64.deb` or `…-linux-x86_64-portable.tar.gz`: command line version |
-| App for Windows and Linux | Coming soon |
+| Windows 10 or newer, x64 | `twintune-app-…-windows-x64-setup.exe`: the app |
+| | `…-windows-x64-setup.exe` or `…-windows-x64-portable.zip`: command line version |
+| Linux, x86-64 | `twintune-app-…-linux-amd64.deb` or `twintune-app-…-linux-x86_64.AppImage`: the app |
+| | `…-linux-amd64.deb` or `…-linux-x86_64-portable.tar.gz`: command line version |
 
 Get them from the [releases page](https://github.com/angeloruggieri/twintune/releases/latest). The packages are not
 signed, so the system blocks them the first time:
@@ -59,6 +60,7 @@ signed, so the system blocks them the first time:
   xattr -dr com.apple.quarantine .
   ```
 
+- **Linux, AppImage**: make the file executable (`chmod +x`), then open it.
 - **Windows**: in the SmartScreen warning choose **More info → Run anyway**.
 
 Releases include SHA-256 checksums and a build attestation: `gh attestation verify <file> --repo angeloruggieri/twintune`.
@@ -70,6 +72,8 @@ editing need [`ffmpeg`](https://ffmpeg.org) (`brew install ffmpeg`). On Windows 
 |---|---|---|
 | **macOS, in Applications** | `~/Library/Application Support/Twintune` | Delete the app and that folder |
 | **macOS portable** | `Twintune Data`, next to the app | Delete the folder |
+| **App on Windows** | `%LOCALAPPDATA%\Twintune Data` | Windows Settings, then delete that folder |
+| **App on Linux** | `~/.local/share/twintune`; AppImage: `Twintune Data`, next to the file | `apt remove twintune-app` or delete the file, then the folder |
 | **Command line** | `twintune-cache.db`, in the current folder or where `--cache` says | Windows Settings, `apt remove twintune`, or delete the folder |
 
 ### Getting started
@@ -78,6 +82,8 @@ editing need [`ffmpeg`](https://ffmpeg.org) (`brew install ffmpeg`). On Windows 
 2. Press **⌘R** to find duplicates.
 3. Choose **Mark Duplicates…**, or mark songs one by one with **⌫**. **Space** plays, **R** makes a song the reference.
 4. Press **⌘⌫** to move the marked files to the Trash.
+
+On Windows and Linux use **Ctrl** instead of **⌘**.
 
 <img src="docs/images/mark-en-dark.png" width="600" alt="Mark Duplicates: required conditions and the criteria for the file to keep">
 
@@ -117,7 +123,7 @@ It never modifies or deletes music files.
 
 ### Build from source
 
-Xcode Command Line Tools and CMake. See [CONTRIBUTING.md](CONTRIBUTING.md) for tests, packages and the engine on Linux and Windows.
+macOS: Xcode Command Line Tools and CMake. See [CONTRIBUTING.md](CONTRIBUTING.md) for tests, packages and the app and engine on Windows and Linux.
 
 ```bash
 scripts/build-macos.sh      # dist/Twintune.app and dist/twintune
@@ -149,7 +155,7 @@ MIT ([LICENSE](LICENSE)).
 | **Cestino e cronologia** | I file segnati vanno nel Cestino o in una cartella. La finestra Cronologia li ripristina. |
 | **Gruppi di cartelle** | Confronta i nuovi download con la libreria senza confrontare la libreria con sé stessa. |
 | **Cache** | I brani già analizzati non vengono rianalizzati. Circa 9 KB per brano. |
-| **Altro** | Modifica dei tag, spettrogrammi, esportazione CSV, Touch Bar, italiano e inglese. |
+| **Altro** | Modifica dei tag, spettrogrammi, esportazione CSV, italiano e inglese; Touch Bar su macOS. |
 
 ### Installazione
 
@@ -157,9 +163,10 @@ MIT ([LICENSE](LICENSE)).
 |---|---|
 | macOS 14 o successivo, Apple Silicon | `…-macos-arm64.dmg`: aprilo e trascina Twintune in Applicazioni |
 | | `…-macos-arm64-portable.zip`, senza installazione; include la versione a riga di comando |
-| Windows 10 o successivo, x64 | `…-windows-x64-setup.exe` o `…-windows-x64-portable.zip`: versione a riga di comando |
-| Linux, x86-64 | `…-linux-amd64.deb` o `…-linux-x86_64-portable.tar.gz`: versione a riga di comando |
-| App per Windows e Linux | Coming soon |
+| Windows 10 o successivo, x64 | `twintune-app-…-windows-x64-setup.exe`: l'app |
+| | `…-windows-x64-setup.exe` o `…-windows-x64-portable.zip`: versione a riga di comando |
+| Linux, x86-64 | `twintune-app-…-linux-amd64.deb` o `twintune-app-…-linux-x86_64.AppImage`: l'app |
+| | `…-linux-amd64.deb` o `…-linux-x86_64-portable.tar.gz`: versione a riga di comando |
 
 Si scaricano dalla [pagina delle release](https://github.com/angeloruggieri/twintune/releases/latest). I pacchetti non sono
 firmati, quindi il sistema li blocca la prima volta:
@@ -171,6 +178,7 @@ firmati, quindi il sistema li blocca la prima volta:
   xattr -dr com.apple.quarantine .
   ```
 
+- **Linux, AppImage**: rendi eseguibile il file (`chmod +x`), poi aprilo.
 - **Windows**: nell'avviso di SmartScreen scegli **Ulteriori informazioni → Esegui comunque**.
 
 Ogni release include i checksum SHA-256 e un'attestazione di build: `gh attestation verify <file> --repo angeloruggieri/twintune`.
@@ -182,6 +190,8 @@ modifica dei tag serve [`ffmpeg`](https://ffmpeg.org) (`brew install ffmpeg`). S
 |---|---|---|
 | **macOS, in Applicazioni** | `~/Library/Application Support/Twintune` | Elimina l'app e questa cartella |
 | **macOS, portable** | `Twintune Data`, accanto all'app | Elimina la cartella |
+| **App su Windows** | `%LOCALAPPDATA%\Twintune Data` | Impostazioni di Windows, poi elimina la cartella |
+| **App su Linux** | `~/.local/share/twintune`; AppImage: `Twintune Data`, accanto al file | `apt remove twintune-app` o elimina il file, poi la cartella |
 | **Riga di comando** | `twintune-cache.db`, nella cartella corrente o dove indica `--cache` | Impostazioni di Windows, `apt remove twintune`, oppure elimina la cartella |
 
 ### Primi passi
@@ -190,6 +200,8 @@ modifica dei tag serve [`ffmpeg`](https://ffmpeg.org) (`brew install ffmpeg`). S
 2. Premi **⌘R** per trovare i duplicati.
 3. Scegli **Segna i duplicati…** oppure segna i brani uno per uno con **⌫**. **Spazio** riproduce, **R** usa il brano come riferimento.
 4. Premi **⌘⌫** per spostare nel Cestino i file segnati.
+
+Su Windows e Linux usa **Ctrl** al posto di **⌘**.
 
 <img src="docs/images/mark-it-dark.png" width="600" alt="Segna i duplicati: condizioni richieste e criteri per il file da tenere">
 
@@ -230,7 +242,7 @@ Non modifica e non elimina mai i file musicali.
 
 ### Compilare dai sorgenti
 
-Xcode Command Line Tools e CMake. In [CONTRIBUTING.md](CONTRIBUTING.md) trovi test, pacchetti e motore su Linux e Windows.
+macOS: Xcode Command Line Tools e CMake. In [CONTRIBUTING.md](CONTRIBUTING.md) trovi test, pacchetti, app e motore su Windows e Linux.
 
 ```bash
 scripts/build-macos.sh      # dist/Twintune.app e dist/twintune

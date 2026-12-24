@@ -77,5 +77,6 @@ The macOS app is the reference for screens and texts: a change to one is made to
 
 ## Release
 
-1. Set the version in `CMakeLists.txt` and add its section to `CHANGELOG.md`.
+1. Set the version in `CMakeLists.txt`, `app/macos/Info.plist`, `app/desktop/src-tauri/Cargo.toml` (and `Cargo.lock`)
+   and `tauri.conf.json`, update the download links in `site/index.html` and add the section to `CHANGELOG.md`.
 2. Push the tag `vMAJOR.MINOR.PATCH`. GitHub Actions builds, tests and publishes the packages.
