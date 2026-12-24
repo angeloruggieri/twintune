@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/images/cover-en.png" width="880" alt="How much space are duplicates taking? Twintune, app for Mac">
+
 # 🎧 Twintune
 
 **Finds duplicate and similar songs by comparing their audio.**
