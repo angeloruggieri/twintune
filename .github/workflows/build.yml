@@ -163,6 +163,7 @@ jobs:
         with:
           name: twintune-app-${{ runner.os == 'Windows' && 'windows-x64' || 'linux-x86_64' }}
           path: app/desktop/src-tauri/target/release/bundle/downloads/*
+          if-no-files-found: error
   # On a system without FFmpeg, the installer of the app has to bring it.
   installer:
     name: App installer (Windows)
@@ -184,4 +185,3 @@ jobs:
           if (-not $found) { throw 'ffmpeg not installed' }
           & $found[0].FullName -version
           Start-Process "$env:LOCALAPPDATA\Twintune\uninstall.exe" -ArgumentList '/S' -Wait
-          if-no-files-found: error
