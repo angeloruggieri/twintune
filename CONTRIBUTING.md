@@ -37,6 +37,24 @@ cmake --build build --config Release
 ctest --test-dir build -C Release
 ```
 
+## App for Windows and Linux
+
+Rust with [Tauri 2](https://tauri.app); the interface is plain HTML, CSS and JavaScript, so Node is not needed.
+The engine is compiled by Cargo together with SQLite: vcpkg is not needed either. `ffmpeg` must be installed to run it.
+
+```bash
+# Linux (Debian/Ubuntu names)
+sudo apt install g++ libwebkit2gtk-4.1-dev librsvg2-dev libssl-dev libasound2-dev libxdo-dev ffmpeg
+# Windows: Rust (MSVC) and the Visual Studio C++ build tools
+cd app/desktop/src-tauri
+cargo test --release
+cargo run --release -- --data /tmp/twintune --demo ../../../build/songs
+cargo install tauri-cli --version "^2"      # once
+cargo tauri build                            # installer and packages in target/release/bundle
+```
+
+The macOS app is the reference for screens and texts: a change to one is made to the other.
+
 ## Layout
 
 | Path | Content |
@@ -45,6 +63,7 @@ ctest --test-dir build -C Release
 | `core/src/platform_*.cpp` | Everything specific to one operating system |
 | `cli/` | Command line |
 | `app/macos/` | Swift interface (AppKit and SwiftUI) |
+| `app/desktop/` | Windows and Linux interface (Tauri) |
 | `packaging/` | Files used by the packages |
 | `tests/` | Unit tests, song generator, accuracy evaluation, file corruption |
 | `site/` | Project website |

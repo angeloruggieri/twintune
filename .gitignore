@@ -3,4 +3,6 @@ build-*/
 dist/
 .DS_Store
 __pycache__/
+app/desktop/src-tauri/target/
+app/desktop/src-tauri/gen/
 twintune-cache.db*

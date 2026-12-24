@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Twintune",
+  "version": "1.0.1",
+  "identifier": "io.github.angeloruggieri.twintune",
+  "build": { "frontendDist": "../ui" },
+  "app": {
+    "withGlobalTauri": true,
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: cover: http://cover.localhost; connect-src ipc: http://ipc.localhost"
+    },
+    "windows": []
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "deb", "appimage"],
+    "icon": ["icons/icon.png", "icons/icon.ico"],
+    "category": "Music",
+    "linux": { "deb": { "depends": ["ffmpeg"] } }
+  }
+}
