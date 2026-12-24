@@ -73,7 +73,8 @@ a:hover { text-decoration: underline; }
   height: 48px; display: flex; align-items: center; gap: 24px;
   font-size: 13px;
 }
-.brand { color: var(--fg); font-weight: 600; font-size: 15px; margin-right: auto; }
+.brand { display: inline-flex; align-items: center; gap: 8px; color: var(--fg); font-weight: 600; font-size: 15px; margin-right: auto; }
+.brand img { width: 22px; height: 22px; }
 .brand:hover { text-decoration: none; }
 .nav-links { display: flex; gap: 24px; }
 .nav-links a { color: var(--fg); opacity: .8; }
@@ -116,7 +117,8 @@ h3 { font-size: 21px; line-height: 1.2; font-weight: 600; margin-bottom: 8px; }
 
 /* Hero */
 .hero { text-align: center; padding: 96px 22px 112px; }
-.hero-name { font-size: clamp(44px, 8.6vw, 104px); line-height: 1; letter-spacing: -0.04em; }
+.hero-name { display: flex; justify-content: center; align-items: center; gap: .24em; font-size: clamp(44px, 8.6vw, 104px); line-height: 1; letter-spacing: -0.04em; }
+.hero-icon { width: 1.02em; height: 1.02em; flex: none; }
 .hero-tag {
   margin: 18px 0 0; font-size: clamp(24px, 3.6vw, 40px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15;
   background: linear-gradient(90deg, #0a84ff, #5e5ce6 50%, #ff9f0a); -webkit-background-clip: text; background-clip: text; color: transparent;
