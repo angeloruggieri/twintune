@@ -26,7 +26,7 @@
     "feat.bar.t": "Tastiera e Touch Bar",
     "feat.bar.b": "I comandi principali hanno una scorciatoia, e i controlli Touch Bar sui Mac che ne sono dotati.",
     "feat.priv.t": "Nessuna connessione di rete",
-    "feat.priv.b": "L’analisi avviene sul Mac. L’app non apre connessioni di rete.",
+    "feat.priv.b": "L’analisi avviene sul tuo computer. L’app non apre connessioni di rete.",
     "nav.how": "Come funziona",
     "nav.quality": "Qualità",
     "nav.features": "Funzioni",
