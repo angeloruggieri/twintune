@@ -1,0 +1,135 @@
+<!doctype html>
+<!-- Opens the interface on invented songs, with a stand-in for the Rust side, and checks what it draws and
+     sends. Run with run-ui.sh. SPDX-License-Identifier: MIT -->
+<html>
+<head><meta charset="utf-8"><title>Twintune</title><link rel="stylesheet" href="../ui/app.css"></head>
+<body>
+<div id="root"></div>
+<script>
+'use strict';
+window.TWINTUNE_IT = false;
+const sent = [], failures = [];
+addEventListener('error', (e) => { if (e.message) failures.push(e.message); });
+addEventListener('unhandledrejection', (e) => failures.push(String(e.reason)));
+const song = (id, name, format, bitrate, size, rating) => ({
+  id, name, path: `/music/${name}`, folder: '/music', ext: format.toLowerCase(), size, mtime: 1766000000, format, error: '',
+  artist: 'Lido Nord', title: '', album: '', year: '', track: '', genre: '', comment: '', duration: 201.5, folderGroup: 0,
+  sampleRate: 44100, channels: 2, bitrate, bits: 0, clicks: 0, origin: 0, clipping: 0, silence: 0, absMean: 0.2, absMax: 0.9,
+  maxFreq: 16000, rating, transcode: false, ready: true, spectrum: Array(48).fill(100),
+});
+const many = Array.from({ length: 20000 }, (_, i) => song(i + 3, `other ${i}.mp3`, 'MP3', 192, 3e6, 6));
+const songs = [song(0, 'one.flac', 'FLAC', 892, 13400000, 9.6), song(1, 'one.mp3', 'MP3', 128, 1900000, 5.1), song(2, '<img src=x onerror=boom()>.mp3', 'MP3', 192, 3e6, 6), ...many];
+const similar = (b, score, duplicate) => ({ song: b, score, duplicate, m: { a: 0, b, content: score, precise: score, tags: 80, best: score, speed: 1, offset: 0, repitched: false } });
+const state = {
+  it: false, version: 1, songsVersion: 1, listed: songs.map((_, i) => i), marks: [1], gone: [], selected: [], pairCounts: songs.map(() => 1),
+  groups: [{ ref: 0, items: [similar(1, 99, true), similar(2, 81, false)] }],
+  page: 'duplicates', folder: '', filter: '', folders: [{ path: '/music', group: 0, there: true, count: songs.length }],
+  running: false, scan: 1, hasDuplicates: true, analysed: songs.length, unsorted: false, status: '', markedSize: 1900000, ignored: 0,
+  cacheInfo: '3 songs', dataDir: '/data', cores: 8, ffmpeg: true, history: 0,
+  settings: {
+    folders: [], usePrecise: true, useContent: true, useTags: false, useDuration: true, useSpeed: true, precise: 65, content: 85, tags: 90,
+    duration: 20, threads: 0, moveFolder: '', groupSort: 'similarity', tableView: false, window: null, inspector: true, sidebar: true, hiddenColumns: [],
+    autoPriorities: [2, 9], autoFormats: ['flac'], autoFolders: [], autoUsePrecise: true, autoUseContent: false, autoUseTags: false,
+    autoPrecise: 75, autoContent: 95, autoTags: 95,
+  },
+};
+const heard = {};
+const changed = () => { state.version += 1; return heard.changed?.({ payload: state.version }); };
+const rust = {
+  view: ({ songsVersion }) => ({ ...state, songs: songsVersion === state.songsVersion ? null : songs }),
+  history: () => [],
+  act({ action }) {
+    sent.push(action);
+    if (action.type === 'select') { state.selected = action.spots; return null; }
+    if (action.type === 'settings') state.settings = action.settings;
+    if (action.type === 'page') Object.assign(state, { page: action.page, folder: action.folder || '' });
+    if (action.type === 'planTrash') return { ask: { title: 'Move?', text: '', buttons: ['Move', 'Cancel'], danger: true }, list: [1] };
+    changed();
+    return null;
+  },
+};
+const noWindow = { onResized() {}, isMaximized: async () => false, setTitle() {}, close() {}, minimize() {}, toggleMaximize() {} };
+window.__TAURI__ = {
+  core: { convertFileSrc: (p) => `data:,${p}`, invoke: async (name, args) => structuredClone((await rust[name](args || {})) ?? null) },
+  window: { getCurrentWindow: () => noWindow },
+  webview: { getCurrentWebview: () => ({ onDragDropEvent: async () => {} }) },
+  event: { listen: async (name, f) => { heard[name] = f; } },
+  dialog: {}, opener: {}, app: {},
+};
+</script>
+<script src="../ui/common.js"></script>
+<script src="../ui/main.js"></script>
+<script src="../ui/windows.js"></script>
+<script>
+const $$ = (q) => [...document.querySelectorAll(q)];
+const wait = (ms = 150) => new Promise((r) => setTimeout(r, ms));
+const check = (ok, what) => { if (!ok) failures.push(what); };
+const last = (type) => sent.filter((a) => a.type === type).pop();
+const press = (key, more = {}) => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...more }));
+const click = (e) => { for (const t of ['mousedown', 'mouseup', 'click']) e.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true })); };
+// Every control must say what it is to those who cannot see its icon.
+function named(where) {
+  for (const e of $$('button, [role=button], [role=switch], input')) {
+    if (!(e.getAttribute('aria-label') || e.textContent.trim())) failures.push(`${where}: control without a name: ${e.outerHTML.slice(0, 120)}`);
+  }
+}
+const tests = {
+  async main() {
+    check($$('.song-row').length === 3, `3 rows expected, ${$$('.song-row').length} found`);
+    check(!$$('.song-row .name img').length && document.body.textContent.includes('<img src=x'), 'a file name must stay text');
+    named('list');
+    click($$('.song-row')[1]);
+    await wait();
+    check($$('.pair').length === 1, 'the inspector compares the selected copy with its reference');
+    named('inspector');
+    press('Backspace');
+    await wait();
+    check(last('mark')?.songs[0] === 1, 'Backspace changes the mark of the selected song');
+
+    // The Trash asks first, and Enter does not confirm.
+    press('Backspace', { ctrlKey: true });
+    await wait();
+    check($$('.alert').length === 1, 'the Trash asks first');
+    press('Enter');
+    await wait();
+    check(!last('trash') && !$$('.alert').length, 'Enter must not move files to the Trash');
+    press('Backspace', { ctrlKey: true });
+    await wait();
+    click($$('.alert .btn')[0]);
+    await wait();
+    check(last('trash')?.list[0] === 1, 'the button moves the files to the Trash');
+
+    press('D', { ctrlKey: true, shiftKey: true });
+    await wait();
+    check($$('.automark').length === 1, 'Mark Duplicates opens');
+    named('Mark Duplicates');
+    $$('.automark [role=switch]')[2].focus();
+    press(' ');
+    await wait();
+    check(state.settings.autoUseTags === true, 'a switch works from the keyboard');
+    press('Escape');
+
+    heard.player({ payload: { song: 1, compared: { ref: 0, song: 1 }, time: 10, duration: 200, paused: false, preparing: false } });
+    await wait();
+    check($$('.player').length === 1, 'the player appears');
+    named('player');
+
+    press('2', { ctrlKey: true });
+    await wait(400);
+    const rows = $$('.tr').length;
+    check(rows > 10 && rows < 200, `only the rows on screen are built: ${rows} of ${songs.length}`);
+    named('table');
+  },
+  async settings() {
+    check($$('.tab').length === 3 && $$('[role=switch]').length === 5, 'settings with 3 pages and 5 switches');
+    named('settings');
+  },
+  async history() { check(document.body.textContent.includes('No History'), 'empty history'); },
+};
+setTimeout(async () => {
+  try { await tests[WINDOW](); } catch (e) { failures.push(e.stack); }
+  document.documentElement.dataset.result = failures.length ? `FAILED: ${failures.join(' | ').replace(/\s+/g, ' ')}` : 'PASSED';
+}, 500);
+</script>
+</body>
+</html>

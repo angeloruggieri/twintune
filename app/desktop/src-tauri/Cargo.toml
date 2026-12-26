@@ -1,7 +1,8 @@
 [package]
 name = "twintune-desktop"
-version = "1.1.0"
+version = "1.1.1"
 edition = "2021"
+authors = ["Angelo Ruggieri"]
 license = "MIT"
 description = "Finds duplicate and similar songs by comparing their audio"
 

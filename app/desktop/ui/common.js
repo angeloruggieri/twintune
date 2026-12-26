@@ -19,6 +19,8 @@ function h(tag, props, ...children) {
     else e.setAttribute(k, v);
   }
   e.append(...children.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== false));
+  // A control with only an icon is read aloud with the words of its tooltip.
+  if (props?.tip && !e.textContent && !e.hasAttribute('aria-label')) e.setAttribute('aria-label', props.tip);
   return e;
 }
 
@@ -69,6 +71,7 @@ function icon(name, cls) {
   s.setAttribute('stroke-width', '1.8');
   s.setAttribute('stroke-linecap', 'round');
   s.setAttribute('stroke-linejoin', 'round');
+  s.setAttribute('aria-hidden', 'true');
   if (cls) s.setAttribute('class', cls);
   s.innerHTML = PATHS[name];
   return s;
@@ -138,12 +141,12 @@ function closeMenus(from = 0) {
 function menu(items, x, y, level = 0) {
   closeMenus(level);
   const checks = items.some((i) => i.on !== undefined);
-  const el = h('div', { class: 'menu', oncontextmenu: (e) => e.preventDefault() });
+  const el = h('div', { class: 'menu', role: 'menu', oncontextmenu: (e) => e.preventDefault() });
   for (const i of items) {
     if (i === '-') el.append(h('hr'));
     else if (i.section) el.append(h('div', { class: 'section' }, i.section));
     else {
-      const row = h('div', { class: i.off ? 'disabled' : 'item' },
+      const row = h('div', { class: i.off ? 'disabled' : 'item', role: 'menuitem', 'aria-disabled': String(!!i.off) },
         checks ? (i.on ? icon('check', 'check') : h('span', { style: 'width:12px' })) : h('span', { style: 'width:4px' }),
         i.icon && icon(i.icon), i.title,
         i.key && h('span', { class: 'key' }, i.key),
@@ -235,12 +238,21 @@ addEventListener('mousedown', hideTip, true);
 addEventListener('wheel', hideTip, true);
 
 // ---------- controls ----------
-const toggleSwitch = (on, change, disabled) =>
-  h('span', { class: `switch${on ? ' on' : ''}${disabled ? ' disabled' : ''}`, onclick: () => change(!on) });
+const toggleSwitch = (on, change, name, disabled) =>
+  h('span', {
+    class: `switch${on ? ' on' : ''}${disabled ? ' disabled' : ''}`, role: 'switch', tabIndex: disabled ? -1 : 0,
+    'aria-checked': String(!!on), 'aria-label': name, onclick: () => change(!on),
+    onkeydown: (e) => {
+      if (e.key !== ' ' && e.key !== 'Enter') return;
+      e.preventDefault();
+      e.stopPropagation();
+      change(!on);
+    },
+  });
 
-function slider(value, min, max, change, { mini, disabled, step = 1 } = {}) {
+function slider(value, min, max, change, { mini, disabled, step = 1, name } = {}) {
   const paint = (e) => e.style.setProperty('--v', `${((e.value - min) / (max - min)) * 100}%`);
-  const e = h('input', { type: 'range', min, max, step, class: mini ? 'mini' : '', disabled });
+  const e = h('input', { type: 'range', min, max, step, class: mini ? 'mini' : '', disabled, 'aria-label': name });
   e.value = value;
   paint(e);
   e.addEventListener('input', () => { paint(e); change(+e.value, false); });
@@ -252,9 +264,9 @@ function slider(value, min, max, change, { mini, disabled, step = 1 } = {}) {
 function threshold(name, help, on, value, set, disabled) {
   const pct = h('span', { class: `pct${on ? '' : ' second'}` }, `${Math.round(value)}%`);
   return h('div', { class: `threshold${disabled ? ' disabled' : ''}` },
-    toggleSwitch(on, (v) => set(v, value)),
+    toggleSwitch(on, (v) => set(v, value), name, disabled),
     h('div', { class: 'grow' }, h('div', {}, name), help && h('div', { class: 'sub second' }, help)),
-    slider(value, 1, 100, (v, done) => { pct.textContent = `${Math.round(v)}%`; if (done) set(on, v); }, { disabled: !on }),
+    slider(value, 1, 100, (v, done) => { pct.textContent = `${Math.round(v)}%`; if (done) set(on, v); }, { disabled: !on, name }),
     pct);
 }
 

@@ -14,7 +14,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 ChangesEnvironment=yes
 LicenseFile=..\LICENSE
 OutputDir=..\build\packages
-OutputBaseFilename=twintune-{#Version}-windows-x64-setup
+OutputBaseFilename=twintune-cli-{#Version}-windows-x64-setup
 UninstallDisplayName=Twintune (command line)
 WizardStyle=modern
 

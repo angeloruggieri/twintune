@@ -46,9 +46,9 @@
 | macOS 14 or newer, Apple Silicon | `…-macos-arm64.dmg`: open it and drag Twintune to Applications |
 | | `…-macos-arm64-portable.zip`, no installation; includes the command line version |
 | Windows 10 or newer, x64 | `twintune-app-…-windows-x64-setup.exe`: the app |
-| | `…-windows-x64-setup.exe` or `…-windows-x64-portable.zip`: command line version |
+| | `twintune-cli-…-windows-x64-setup.exe` or `twintune-cli-…-windows-x64-portable.zip`: command line version |
 | Linux, x86-64 | `twintune-app-…-linux-amd64.deb` or `twintune-app-…-linux-x86_64.AppImage`: the app |
-| | `…-linux-amd64.deb` or `…-linux-x86_64-portable.tar.gz`: command line version |
+| | `twintune-cli-…-linux-amd64.deb` or `twintune-cli-…-linux-x86_64-portable.tar.gz`: command line version |
 
 Get them from the [releases page](https://github.com/angeloruggieri/twintune/releases/latest). The packages are not
 signed, so the system blocks them the first time:
@@ -66,7 +66,7 @@ signed, so the system blocks them the first time:
 Releases include SHA-256 checksums and a build attestation: `gh attestation verify <file> --repo angeloruggieri/twintune`.
 
 macOS reads MP3, AAC, ALAC, FLAC, WAV, AIFF and Opus by itself. Ogg Vorbis, APE, WavPack, Musepack, TTA, WMA and tag
-editing need [`ffmpeg`](https://ffmpeg.org) (`brew install ffmpeg`). Windows and Linux always need `ffmpeg`: the app installer for Windows (through `winget`) and the app `.deb` install it with the app. With the AppImage and the command line version install it yourself (`winget install ffmpeg`, `sudo apt install ffmpeg`).
+editing need [`ffmpeg`](https://ffmpeg.org) (`brew install ffmpeg`). Windows and Linux always need `ffmpeg`: the app installer for Windows offers to install it (through `winget`), and the app `.deb` installs it with the app. With the AppImage and the command line version install it yourself (`winget install ffmpeg`, `sudo apt install ffmpeg`).
 
 | | Data | To uninstall |
 |---|---|---|
@@ -164,9 +164,9 @@ MIT ([LICENSE](LICENSE)).
 | macOS 14 o successivo, Apple Silicon | `…-macos-arm64.dmg`: aprilo e trascina Twintune in Applicazioni |
 | | `…-macos-arm64-portable.zip`, senza installazione; include la versione a riga di comando |
 | Windows 10 o successivo, x64 | `twintune-app-…-windows-x64-setup.exe`: l'app |
-| | `…-windows-x64-setup.exe` o `…-windows-x64-portable.zip`: versione a riga di comando |
+| | `twintune-cli-…-windows-x64-setup.exe` o `twintune-cli-…-windows-x64-portable.zip`: versione a riga di comando |
 | Linux, x86-64 | `twintune-app-…-linux-amd64.deb` o `twintune-app-…-linux-x86_64.AppImage`: l'app |
-| | `…-linux-amd64.deb` o `…-linux-x86_64-portable.tar.gz`: versione a riga di comando |
+| | `twintune-cli-…-linux-amd64.deb` o `twintune-cli-…-linux-x86_64-portable.tar.gz`: versione a riga di comando |
 
 Si scaricano dalla [pagina delle release](https://github.com/angeloruggieri/twintune/releases/latest). I pacchetti non sono
 firmati, quindi il sistema li blocca la prima volta:
@@ -184,7 +184,7 @@ firmati, quindi il sistema li blocca la prima volta:
 Ogni release include i checksum SHA-256 e un'attestazione di build: `gh attestation verify <file> --repo angeloruggieri/twintune`.
 
 macOS legge da solo MP3, AAC, ALAC, FLAC, WAV, AIFF e Opus. Per Ogg Vorbis, APE, WavPack, Musepack, TTA, WMA e per la
-modifica dei tag serve [`ffmpeg`](https://ffmpeg.org) (`brew install ffmpeg`). Su Windows e Linux `ffmpeg` serve sempre: l'installer dell'app per Windows (tramite `winget`) e il `.deb` dell'app lo installano insieme all'app. Con l'AppImage e la versione a riga di comando va installato a mano (`winget install ffmpeg`, `sudo apt install ffmpeg`).
+modifica dei tag serve [`ffmpeg`](https://ffmpeg.org) (`brew install ffmpeg`). Su Windows e Linux `ffmpeg` serve sempre: l'installer dell'app per Windows propone di installarlo (tramite `winget`) e il `.deb` dell'app lo installa insieme all'app. Con l'AppImage e la versione a riga di comando va installato a mano (`winget install ffmpeg`, `sudo apt install ffmpeg`).
 
 | | Dati | Per disinstallare |
 |---|---|---|

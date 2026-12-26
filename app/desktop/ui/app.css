@@ -104,7 +104,7 @@ svg { flex: none; display: block; }
 .search { position: relative; width: 200px; flex: 0 1 200px; min-width: 110px; }
 .search svg { position: absolute; left: 12px; top: 11px; width: 14px; height: 14px; color: var(--second); }
 .search input { width: 100%; height: 36px; border: 0; border-radius: 18px; background: var(--button); box-shadow: var(--shadow); color: var(--text); font: inherit; padding: 0 12px 0 33px; outline: none; }
-input:focus-visible, .search input:focus { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+input:focus-visible, button:focus-visible, .switch:focus-visible, .search input:focus { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); }
 
 .content { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
 .scroll { flex: 1; min-height: 0; overflow: auto; outline: none; }

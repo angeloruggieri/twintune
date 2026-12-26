@@ -53,9 +53,9 @@
     "dl.title": "Gratuito e open source.",
     "dl.body": "Apri l’immagine disco e trascina Twintune in Applicazioni. La versione portable funziona da qualsiasi cartella e vi conserva i dati.",
     "dl.zip": "Versione portable (.zip)",
-    "sys.cli": "Versione a riga di comando",
-    "sys.app": "App per Windows e Linux",
-    "sys.ffmpeg": "AppImage: richiede ffmpeg",
+    "sys.win": "App, Windows 10 o successivo",
+    "sys.linux": "App; l’AppImage richiede ffmpeg",
+    "sys.cli": "Versione a riga di comando, senza finestra",
     "dl.fine": "I pacchetti non sono firmati, quindi macOS e Windows li bloccano la prima volta: <a href=\"https://github.com/angeloruggieri/twintune#installazione\">passaggi nel README</a>. Ogni release include i checksum SHA-256 e un’attestazione di build.",
     "foot.license": "Licenza MIT.",
     "foot.issues": "Segnala un problema"

@@ -48,6 +48,7 @@ sudo apt install g++ libwebkit2gtk-4.1-dev librsvg2-dev libssl-dev libasound2-de
 # Windows: Rust (MSVC) and the Visual Studio C++ build tools
 cd app/desktop/src-tauri
 cargo test --release
+../tests/run-ui.sh                           # the interface, in a Chrome without window
 cargo run --release -- --data /tmp/twintune --demo ../../../build/songs
 cargo install tauri-cli --version "^2"      # once
 cargo tauri build                            # installer and packages in target/release/bundle

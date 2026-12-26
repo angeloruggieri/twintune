@@ -123,6 +123,30 @@ pub fn data_dir() -> PathBuf {
     dir
 }
 
+/// Two copies of the app on the same data would overwrite each other's history. The lock lasts as long as
+/// the app; when another one holds it, that one is asked to show its window and the answer is None.
+/// Where files cannot be locked (some network disks) the app opens anyway.
+pub fn only_one(dir: &Path) -> Option<Option<std::fs::File>> {
+    let Ok(file) = std::fs::File::options().create(true).truncate(false).write(true).open(dir.join("lock")) else { return Some(None) };
+    match file.try_lock() {
+        Ok(()) => {
+            asked_to_show(dir);
+            Some(Some(file))
+        }
+        Err(std::fs::TryLockError::WouldBlock) => {
+            let _ = std::fs::write(dir.join("show"), b"");
+            None
+        }
+        Err(std::fs::TryLockError::Error(_)) => Some(None),
+    }
+}
+
+/// Whether the app was opened again since the last call.
+pub fn asked_to_show(dir: &Path) -> bool {
+    let request = dir.join("show");
+    request.exists() && std::fs::remove_file(request).is_ok()
+}
+
 fn writable(dir: &Path) -> bool {
     let probe = dir.join(".twintune-probe");
     let ok = std::fs::write(&probe, b"").is_ok();
@@ -234,6 +258,19 @@ mod tests {
         let s: Settings = serde_json::from_str(r#"{"useTags":true,"future":1}"#).unwrap();
         assert!(s.use_tags && s.use_precise);
         assert_eq!(s.precise, 65.0);
+    }
+
+    #[test]
+    fn only_one_app_uses_the_data() {
+        let dir = std::env::temp_dir().join(format!("twintune-one-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let first = only_one(&dir).expect("nobody else is here");
+        assert!(first.is_some() && !asked_to_show(&dir));
+        assert!(only_one(&dir).is_none());
+        assert!(asked_to_show(&dir) && !asked_to_show(&dir));
+        drop(first);
+        assert!(only_one(&dir).is_some());
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

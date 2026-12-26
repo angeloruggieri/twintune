@@ -878,7 +878,7 @@ fn history(shared: State<Arc<App>>) -> Value {
     let ids: std::collections::HashSet<String> = items.iter().map(|i| i.id.to_string_lossy().into_owned()).collect();
     list.iter()
         .map(|p| {
-            let lost = if p.trash { !ids.contains(&p.to) } else { !std::path::Path::new(&p.to).exists() };
+            let lost = if p.trash { !ids.contains(&p.to) && (!p.to.is_empty() || files::in_trash(p, &items).is_none()) } else { !std::path::Path::new(&p.to).exists() };
             json!({ "id": p.id, "batch": p.batch, "date": p.date, "trash": p.trash, "from": p.from, "to": p.to, "size": p.size, "name": p.name(), "lost": lost })
         })
         .collect()
@@ -919,8 +919,9 @@ fn window(app: &AppHandle, label: &str, url: &str, title: &str, width: f64, heig
 }
 
 fn main() {
-    player::refresh_path();
     let dir = support::data_dir();
+    let Some(_lock) = support::only_one(&dir) else { return };
+    player::refresh_path();
     let load = |name: &str| std::fs::read(dir.join(name)).ok();
     let settings: Settings = load("settings.json").and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_default();
     let past: Vec<Past> = load("history.json").and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_default();
@@ -981,6 +982,12 @@ fn main() {
             let sh = shared.clone();
             std::thread::spawn(move || loop {
                 std::thread::sleep(std::time::Duration::from_millis(200));
+                if support::asked_to_show(&dir) {
+                    if let Some(w) = handle.get_webview_window("main") {
+                        let _ = w.unminimize();
+                        let _ = w.set_focus();
+                    }
+                }
                 let mut d = sh.data();
                 if d.play.song.is_none() {
                     continue;

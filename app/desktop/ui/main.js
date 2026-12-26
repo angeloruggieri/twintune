@@ -249,7 +249,7 @@ const groupChoices = (f) => [...Array(10).keys()].map((n) => ({ title: groupName
 function drawSidebar() {
   const item = (page, name, title, count, folder, extra = {}) => h('div', {
     class: `side-item${V.page === page && (!folder || V.folder === folder) ? ' on' : ''}${extra.warn ? ' warn' : ''}`,
-    tip: extra.tip, oncontextmenu: extra.menu,
+    tip: extra.tip, role: 'button', 'aria-current': V.page === page && (!folder || V.folder === folder) ? 'page' : null, oncontextmenu: extra.menu,
     onclick: () => act({ type: 'page', page, folder }),
   }, icon(name), h('span', { class: 'one' }, title), extra.note && h('span', { class: 'caption second one' }, extra.note), h('span', { class: 'grow' }), count > 0 && h('span', { class: 'badge' }, `${count}`));
   const scrollTop = sidebarEl.querySelector('.side-list')?.scrollTop || 0;
@@ -266,7 +266,7 @@ function drawSidebar() {
         tip: f.there ? f.path : L('Folder not reachable. Check that the disk is connected.\n', 'Cartella non raggiungibile. Verifica che il disco sia collegato.\n') + f.path,
         menu: (e) => menu(folderMenu(f), e.clientX, e.clientY),
       })),
-      h('div', { class: `side-item add${V.running ? ' off' : ''}`, onclick: pickFolders }, icon('plus'), L('Add Folder…', 'Aggiungi cartella…'))),
+      h('div', { class: `side-item add${V.running ? ' off' : ''}`, role: 'button', onclick: pickFolders }, icon('plus'), L('Add Folder…', 'Aggiungi cartella…'))),
     progressBox);
   sidebarEl.querySelector('.side-list').scrollTop = scrollTop;
   drawProgress();
@@ -405,9 +405,10 @@ function drawToolbar() {
       icon(dup && !V.settings.tableView ? 'list' : 'table'), icon('chevron', 'chev')),
     tool('wand', L('Mark the lower-quality copies', 'Segna le copie di qualità inferiore'), dup && V.groups.length > 0, openAutomark),
     h('div', { class: 'tool split' },
-      h('span', { class: n ? '' : 'off', tip: n ? L(`Move ${Fmt.files(n)} to the Trash (Ctrl+⌫)`, `Sposta ${Fmt.files(n)} nel Cestino (Ctrl+⌫)`) : L('No songs marked', 'Nessun brano segnato'), onclick: trashMarked }, icon(n ? 'trashfill' : 'trash')),
-      h('span', { onclick: (e) => { const r = under(e); menu(trashMenu(), r.left - 120, r.bottom + 4); } }, icon('chevron', 'chev'))));
+      h('span', { class: n ? '' : 'off', role: 'button', tip: n ? L(`Move ${Fmt.files(n)} to the Trash (Ctrl+⌫)`, `Sposta ${Fmt.files(n)} nel Cestino (Ctrl+⌫)`) : L('No songs marked', 'Nessun brano segnato'), onclick: trashMarked }, icon(n ? 'trashfill' : 'trash')),
+      h('span', { role: 'button', tip: L('More actions for the marked songs', 'Altre azioni sui brani segnati'), onclick: (e) => { const r = under(e); menu(trashMenu(), r.left - 120, r.bottom + 4); } }, icon('chevron', 'chev'))));
   searchInput.placeholder = L('Search', 'Cerca');
+  searchInput.setAttribute('aria-label', searchInput.placeholder);
   if (document.activeElement !== searchInput && searchInput.value !== V.filter) searchInput.value = V.filter;
   trailEl.replaceChildren(...(V.settings.inspector ? [] : [inspectorButton()]));
 }
@@ -539,7 +540,7 @@ function artwork(song, ref = -1, size = 40, playable = true) {
 function markButton(song) {
   const on = marks.has(song);
   return h('div', {
-    class: `mark${on ? ' on' : ''}`,
+    class: `mark${on ? ' on' : ''}`, role: 'button', 'aria-pressed': String(on),
     tip: on ? L('Marked for the Trash. Click to keep it (⌫)', 'Segnato per il Cestino. Fai clic per tenerlo (⌫)') : L('Mark for the Trash (⌫)', 'Segna per il Cestino (⌫)'),
     onmousedown: (e) => e.stopPropagation(),
     ondblclick: (e) => e.stopPropagation(),
@@ -833,15 +834,15 @@ function drawPlayer() {
   if (shown !== playerUi.shown) {
     playerUi.shown = shown;
     const s = S[p.song], c = p.compared;
-    playerUi.bar = slider(0, 0, 1, (v) => act({ type: 'seek', fraction: v }), { mini: true, step: 0.001 });
+    playerUi.bar = slider(0, 0, 1, (v) => act({ type: 'seek', fraction: v }), { mini: true, step: 0.001, name: L('Position in the song', 'Posizione nel brano') });
     const part = (copy, title) => h('span', { class: (p.song === c.song) === copy ? 'on' : '', onclick: () => (p.song === c.song) !== copy && act({ type: 'switch' }) }, title);
     playerEl.replaceChildren(h('div', { class: 'player' },
-      h('button', { class: 'icon-btn', style: 'color:var(--text);width:28px;height:28px', onclick: togglePlay }, icon(p.paused ? 'play' : 'pause')),
+      h('button', { class: 'icon-btn', style: 'color:var(--text);width:28px;height:28px', tip: p.paused ? L('Play (space)', 'Riproduci (spazio)') : L('Pause (space)', 'Pausa (spazio)'), onclick: togglePlay }, icon(p.paused ? 'play' : 'pause')),
       artwork(p.song, -1, 36, false),
       h('div', { class: 'grow' }, h('div', { class: 'callout medium one' }, s.title || s.name.replace(/\.[^.]*$/, '')),
         h('div', { class: 'row-flex caption second' }, playerUi.elapsed, h('div', { class: 'grow', style: 'display:flex' }, playerUi.bar), playerUi.left)),
       c && h('div', { class: 'segmented', tip: L('Switch to the other song at the same moment, with matched volume (space)', "Passa all'altro brano nello stesso punto, a volume pareggiato (spazio)") }, part(false, L('Reference', 'Riferimento')), part(true, L('Copy', 'Copia'))),
-      h('button', { class: 'icon-btn', onclick: () => act({ type: 'stopPlaying' }) }, icon('close'))));
+      h('button', { class: 'icon-btn', tip: L('Close the player', 'Chiudi il lettore'), onclick: () => act({ type: 'stopPlaying' }) }, icon('close'))));
     playerUi.bar.style.width = '100%';
   }
   playerUi.elapsed.textContent = Fmt.time(p.time);
@@ -874,7 +875,7 @@ function orderList(title, list, name, empty, choices, add, change) {
   let dragging = null;
   const fill = (items) => box.replaceChildren(...(items.length ? items.map((x, i) => {
     const row = h('div', { class: `order-item${x === dragging ? ' drag' : ''}` }, h('span', { class: 'second', style: 'width:18px;text-align:right' }, `${i + 1}`), h('span', { class: 'grow one' }, name(x)),
-      h('button', { class: 'icon-btn', onmousedown: (e) => e.stopPropagation(), onclick: () => change(items.filter((y) => y !== x)) }, icon('close')));
+      h('button', { class: 'icon-btn', 'aria-label': `${L('Remove', 'Rimuovi')} ${name(x)}`, onmousedown: (e) => e.stopPropagation(), onclick: () => change(items.filter((y) => y !== x)) }, icon('close')));
     row.addEventListener('mousedown', (e) => {
       dragging = x;
       let current = items;
@@ -894,7 +895,7 @@ function orderList(title, list, name, empty, choices, add, change) {
   }) : [h('div', { class: 'order-empty' }, empty)]));
   fill(list);
   return h('div', {}, h('div', { class: 'row-flex' }, h('span', { class: 'grow' }, title),
-    h('button', { class: 'btn small', onclick: (e) => { const r = e.currentTarget.getBoundingClientRect(); menu(choices.length ? choices.map(([v, t]) => ({ title: t, run: () => add(v) })) : [{ title: '–', off: true }], r.left, r.bottom + 3); } }, icon('plus', 'check-size'))), box);
+    h('button', { class: 'btn small', 'aria-label': `${L('Add to', 'Aggiungi a')} ${title}`, onclick: (e) => { const r = e.currentTarget.getBoundingClientRect(); menu(choices.length ? choices.map(([v, t]) => ({ title: t, run: () => add(v) })) : [{ title: '–', off: true }], r.left, r.bottom + 3); } }, icon('plus', 'check-size'))), box);
 }
 
 function drawAutomark() {
@@ -994,6 +995,8 @@ function keys(e) {
     return;
   }
   if (typing || e.altKey) return;
+  // A button reached with Tab is pressed by these keys.
+  if ((e.key === ' ' || e.key === 'Enter') && document.activeElement?.matches('button:focus-visible')) return;
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
     step(e.key === 'ArrowDown' ? 1 : -1, e.shiftKey);

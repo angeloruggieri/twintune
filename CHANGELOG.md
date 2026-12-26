@@ -7,6 +7,21 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-26
+
+### Fixed
+
+- **App for Windows and Linux: files in a linked folder come back from the Trash.** When the music folder was reached through a symbolic link or a junction, the History said that the files were no longer in the Trash. Files trashed with 1.1.0 can be restored too.
+- **App for Windows and Linux: opening it twice** shows the window already open. Two copies could overwrite each other's history.
+- App for Linux: description, maintainer and standard icon sizes in the `.deb`.
+- The website links of the app follow each new release.
+
+### Changed
+
+- **The Windows installer asks before installing FFmpeg**, and is also in Italian.
+- The command line packages for Windows and Linux are now called `twintune-cli-…`, to tell them from the app. The website lists the app first.
+- App for Windows and Linux: names for the buttons with only an icon, for screen readers; switches also work from the keyboard.
+
 ## [1.1.0] - 2026-12-24
 
 ### Added

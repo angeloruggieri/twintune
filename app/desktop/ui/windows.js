@@ -39,7 +39,7 @@
           method(names.tags, L('Uses the file name when tags are missing. The percentage is always shown', 'Usa il nome del file se mancano i tag. La percentuale è sempre visibile'), 'useTags', 'tags')),
         note(L('A pair is listed when it reaches at least one threshold. Lower thresholds give more results and more false positives.', 'Una coppia viene elencata se raggiunge almeno una soglia. Soglie più basse aumentano i risultati e i falsi positivi.')),
         h('div', { class: 'card' },
-          row(h('div', { class: `threshold${s.usePrecise || s.useContent ? '' : ' disabled'}` }, toggleSwitch(s.useSpeed, (v) => set({ useSpeed: v })),
+          row(h('div', { class: `threshold${s.usePrecise || s.useContent ? '' : ' disabled'}` }, toggleSwitch(s.useSpeed, (v) => set({ useSpeed: v }), L('Other speeds and keys', 'Altre velocità e tonalità')),
             h('div', { class: 'grow' }, h('div', {}, L('Other speeds and keys', 'Altre velocità e tonalità')), h('div', { class: 'sub second' }, L('Recognises the same recording at speeds up to ±10% or in another key', "Riconosce la stessa registrazione con velocità fino a ±10% o in un'altra tonalità"))))),
           method(L('Similar length only', 'Solo durata simile'), L('Maximum difference in length between two songs', 'Differenza di durata massima tra due brani'), 'useDuration', 'duration')),
         note(L('Changes apply from the next search.', 'Le modifiche si applicano dalla ricerca successiva.')),
@@ -66,7 +66,7 @@
         })))];
     }
     body.replaceChildren(
-      h('div', { class: 'tabs' }, tabs.map(([id, ic, title]) => h('div', { class: `tab${tab === id ? ' on' : ''}`, onclick: () => { tab = id; update(); } }, icon(ic), title))),
+      h('div', { class: 'tabs' }, tabs.map(([id, ic, title]) => h('div', { class: `tab${tab === id ? ' on' : ''}`, role: 'tab', 'aria-selected': String(tab === id), onclick: () => { tab = id; update(); } }, icon(ic), title))),
       h('div', { class: `pane${V.running ? ' disabled' : ''}` }, pane));
   }
 
@@ -137,7 +137,7 @@
     const save = h('button', { class: 'btn primary', onclick: saveTags }, L('Save', 'Salva'));
     const check = () => save.classList.toggle('off', !changedValues());
     const fields = tagNames().map((name, k) => {
-      const input = h('input', { type: 'text', class: 'field', spellcheck: false, value: values[k], oninput: (e) => { values[k] = e.target.value; check(); }, onkeydown: (e) => { if (e.key === 'Enter' && changedValues()) saveTags(); } });
+      const input = h('input', { type: 'text', 'aria-label': name, class: 'field', spellcheck: false, value: values[k], oninput: (e) => { values[k] = e.target.value; check(); }, onkeydown: (e) => { if (e.key === 'Enter' && changedValues()) saveTags(); } });
       return [h('span', {}, name), input];
     });
     const copy = (k, v) => { values[k] = v; tagsPage(); };
@@ -178,7 +178,7 @@
     if (!songsAsked.every((i) => i < S.length)) return;
     body.replaceChildren(h('div', { class: 'spectro' },
       h('div', { class: 'row-flex' }, h('span', {}, L('Detail (FFT)', 'Dettaglio (FFT)')), popup([1024, 2048, 4096, 8192].map((v) => [v, `${v}`]), fft, (v) => { fft = v; spectrogramPage(); }),
-        h('span', { style: 'width:10px' }), toggleSwitch(logarithmic, (v) => { logarithmic = v; spectrogramPage(); }), h('span', {}, L('Logarithmic scale', 'Scala logaritmica'))),
+        h('span', { style: 'width:10px' }), toggleSwitch(logarithmic, (v) => { logarithmic = v; spectrogramPage(); }, L('Logarithmic scale', 'Scala logaritmica')), h('span', {}, L('Logarithmic scale', 'Scala logaritmica'))),
       spectrogramPane(0), songsAsked.length > 1 && spectrogramPane(1)));
   }
 

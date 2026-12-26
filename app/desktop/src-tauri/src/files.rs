@@ -34,13 +34,38 @@ pub fn to_trash(path: &str) -> Result<String, String> {
     Ok(String::new())
 }
 
+/// The path as the Trash writes it: symbolic links and junctions in the folders are followed.
+fn real(path: &str) -> PathBuf {
+    let path = Path::new(path);
+    let (Some(dir), Some(name)) = (path.parent().and_then(|d| d.canonicalize().ok()), path.file_name()) else { return path.into() };
+    let full = dir.join(name);
+    // Windows answers with the extended form, \\?\C:\... or \\?\UNC\server\...
+    match full.to_str().and_then(|s| s.strip_prefix(r"\\?\")) {
+        Some(s) => s.strip_prefix(r"UNC\").map(|s| PathBuf::from(format!(r"\\{s}"))).unwrap_or_else(|| s.into()),
+        None => full,
+    }
+}
+
+/// The item of a file inside the Trash. Without an identifier (it could not be found when the file was
+/// sent there) the item with the same path and the same time is taken.
+pub fn in_trash<'a>(p: &Past, items: &'a [trash::TrashItem]) -> Option<&'a trash::TrashItem> {
+    if !p.to.is_empty() {
+        return items.iter().find(|i| i.id.to_string_lossy() == p.to.as_str());
+    }
+    let real = real(&p.from);
+    items
+        .iter()
+        .filter(|i| (i.time_deleted - p.date).abs() <= 60)
+        .filter(|i| i.original_path() == Path::new(&p.from) || i.original_path() == real)
+        .min_by_key(|i| (i.time_deleted - p.date).abs())
+}
+
 /// Finds in the Trash the items of the files just sent there: listing it once is enough for all of them.
 pub fn identify(past: &mut [Past]) {
     let items = trash_items();
     for p in past.iter_mut().filter(|p| p.trash) {
-        let found = items.iter().filter(|i| i.original_path() == Path::new(&p.from)).max_by_key(|i| i.time_deleted);
-        if let Some(i) = found {
-            p.to = i.id.to_string_lossy().into_owned();
+        if let Some(id) = in_trash(p, &items).map(|i| i.id.to_string_lossy().into_owned()) {
+            p.to = id;
         }
     }
 }
@@ -88,7 +113,7 @@ pub fn move_file(from: &Path, to: &Path) -> std::io::Result<()> {
 /// Puts one file back where it was. Returns why it could not.
 pub fn restore(p: &Past, items: &[trash::TrashItem]) -> Result<(), String> {
     let lost = if p.trash { l!(": no longer in the Trash", ": non è più nel Cestino") } else { l!(": not found in the destination folder", ": non si trova nella cartella di destinazione") };
-    let item = items.iter().find(|i| i.id.to_string_lossy() == p.to.as_str());
+    let item = if p.trash { in_trash(p, items) } else { None };
     if (p.trash && item.is_none()) || (!p.trash && !Path::new(&p.to).exists()) {
         return Err(p.name() + &lost);
     }
@@ -98,7 +123,7 @@ pub fn restore(p: &Past, items: &[trash::TrashItem]) -> Result<(), String> {
     if !Path::new(&p.from).parent().is_some_and(Path::is_dir) {
         return Err(p.name() + &l!(": original folder not reachable", ": cartella originale non raggiungibile"));
     }
-    match item.filter(|_| p.trash) {
+    match item {
         Some(i) => trash::os_limited::restore_all([i.clone()]).map_err(|e| format!("{}: {e}", p.name())),
         None => move_file(Path::new(&p.to), Path::new(&p.from)).map_err(|e| format!("{}: {e}", p.name())),
     }
@@ -182,6 +207,44 @@ mod tests {
         move_file(&dir.join("a.mp3"), &to).unwrap();
         assert_eq!(std::fs::read(dir.join("to/a.mp3")).unwrap(), b"old");
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    fn link(target: &Path, link: &Path) {
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(target, link).unwrap();
+        // A junction, unlike a symbolic link, needs no privilege.
+        #[cfg(windows)]
+        assert!(std::process::Command::new("cmd").args(["/c", "mklink", "/J"]).arg(link).arg(target).status().unwrap().success());
+    }
+
+    /// Uses the real Trash of the system, with a file of its own.
+    #[test]
+    fn a_file_reached_through_a_link_comes_back_from_the_trash() {
+        let base = std::env::current_exe().unwrap().parent().unwrap().join(format!("trash-{}", std::process::id()));
+        std::fs::create_dir_all(base.join("disk")).unwrap();
+        link(&base.join("disk"), &base.join("Music"));
+        for (folder, known) in [("disk", true), ("Music", true), ("Music", false)] {
+            let from = base.join(folder).join("a song.mp3");
+            std::fs::write(&from, folder).unwrap();
+            let from = from.to_string_lossy().into_owned();
+            to_trash(&from).unwrap();
+            assert!(!Path::new(&from).exists());
+            let date = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() as i64;
+            let mut past = [Past { id: "1".into(), batch: "1".into(), date, trash: true, from: from.clone(), to: String::new(), size: 4 }];
+            if known {
+                identify(&mut past);
+                assert!(!past[0].to.is_empty(), "not found in the Trash: {from}");
+            }
+            // Without the identifier, as version 1.1.0 left it in the history.
+            restore(&past[0], &trash_items()).unwrap();
+            assert_eq!(std::fs::read_to_string(&from).unwrap(), folder);
+            std::fs::remove_file(&from).unwrap();
+        }
+        #[cfg(unix)]
+        std::fs::remove_file(base.join("Music")).unwrap();
+        #[cfg(windows)]
+        std::fs::remove_dir(base.join("Music")).unwrap();
+        std::fs::remove_dir_all(base).unwrap();
     }
 
     #[test]

@@ -1,6 +1,6 @@
 name: Build
-# Builds the macOS app and the command line version for Windows and Linux, tests them and makes an
-# installer and a portable archive for each system.
+# Builds the app for macOS, Windows and Linux and the command line version for Windows and Linux, tests
+# them and makes the installers and the portable archives.
 # release.yml calls this workflow, so a release holds exactly what was tested here.
 on:
   push:
@@ -69,7 +69,7 @@ jobs:
           Copy-Item build\Release\twintune.exe build\portable\twintune
           Copy-Item LICENSE build\portable\twintune\LICENSE.txt
           Copy-Item packaging\README-cli.txt build\portable\twintune\README.txt
-          Compress-Archive build\portable\twintune "build\packages\twintune-$v-windows-x64-portable.zip"
+          Compress-Archive build\portable\twintune "build\packages\twintune-cli-$v-windows-x64-portable.zip"
       - name: Install, run, uninstall
         run: |
           $setup = (Get-Item build\packages\*-setup.exe).FullName
@@ -140,6 +140,9 @@ jobs:
           echo "CXX=g++-12" >> "$GITHUB_ENV"
       - name: Unit tests
         run: cargo test --release
+      - name: Interface
+        if: runner.os == 'Linux'
+        run: ../tests/run-ui.sh
       - name: Installer and packages
         run: |
           cargo install tauri-cli --version "^2" --locked
@@ -155,7 +158,8 @@ jobs:
             cp nsis/*-setup.exe "downloads/twintune-app-$v-windows-x64-setup.exe"
           else
             dpkg-deb -R deb/*.deb deb-tree
-            sed -i 's/^Package: .*/Package: twintune-app/' deb-tree/DEBIAN/control
+            sed -i 's/^Package: .*/Package: twintune-app/; s/^Maintainer: .*/Maintainer: Twintune contributors <noreply@github.com>/' deb-tree/DEBIAN/control
+            cat deb-tree/DEBIAN/control && (cd deb-tree && find . -type f)
             dpkg-deb --root-owner-group --build deb-tree "downloads/twintune-app-$v-linux-amd64.deb"
             cp appimage/*.AppImage "downloads/twintune-app-$v-linux-x86_64.AppImage"
           fi
@@ -164,24 +168,74 @@ jobs:
           name: twintune-app-${{ runner.os == 'Windows' && 'windows-x64' || 'linux-x86_64' }}
           path: app/desktop/src-tauri/target/release/bundle/downloads/*
           if-no-files-found: error
-  # On a system without FFmpeg, the installer of the app has to bring it.
-  installer:
-    name: App installer (Windows)
+  # The packages of the app, installed and used on a clean system.
+  app-linux:
+    name: App in use (Linux)
     needs: desktop
-    runs-on: windows-2025
+    runs-on: ubuntu-22.04
     timeout-minutes: 15
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: twintune-app-linux-x86_64
+          path: app-packages
+      - name: Install the .deb and use the app
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy ./app-packages/*.deb xvfb python3-numpy
+          python3 -m pip install --quiet pillow
+          python3 tests/make_songs.py build/songs 4
+          xvfb-run -a -s '-screen 0 1280x800x24' dbus-run-session python3 app/desktop/tests/run-app.py twintune-app build/songs linux.png
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: screen-linux
+          path: linux.png
+  # On a system without FFmpeg, the installer of the app has to bring it.
+  installer:
+    name: App in use (Windows)
+    needs: desktop
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: twintune-app-windows-x64
-          path: app
-      - name: Install, check FFmpeg, uninstall
+          path: app-packages
+      - name: Install and check FFmpeg
         shell: pwsh
         run: |
           if (Get-Command ffmpeg -ErrorAction SilentlyContinue) { throw 'this system already has ffmpeg: the check proves nothing' }
-          Start-Process (Get-Item app\*-setup.exe).FullName -ArgumentList '/S' -Wait
+          Start-Process (Get-Item app-packages\*-setup.exe).FullName -ArgumentList '/S' -Wait
           if (-not (Test-Path "$env:LOCALAPPDATA\Twintune\twintune-app.exe")) { throw 'app not installed' }
           $found = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet" -Recurse -Filter ffmpeg.exe -ErrorAction SilentlyContinue
           if (-not $found) { throw 'ffmpeg not installed' }
           & $found[0].FullName -version
+          "FFMPEG_DIR=$($found[0].DirectoryName)" >> $env:GITHUB_ENV
+      - name: Songs
+        shell: pwsh
+        run: |
+          $env:PATH += ";$env:FFMPEG_DIR"
+          python -m pip install --quiet numpy pillow
+          python tests/make_songs.py build/songs 4
+          if ($LASTEXITCODE) { exit 1 }
+      # FFmpeg is not in the PATH of this step: the app has to find the one just installed.
+      - name: Use the app
+        shell: pwsh
+        run: |
+          if (Get-Command ffmpeg -ErrorAction SilentlyContinue) { throw 'ffmpeg is in the PATH: the check proves less' }
+          python app/desktop/tests/run-app.py "$env:LOCALAPPDATA\Twintune\twintune-app.exe" build/songs windows.png
+          if ($LASTEXITCODE) { exit 1 }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: screen-windows
+          path: windows.png
+      - name: Uninstall
+        shell: pwsh
+        run: |
           Start-Process "$env:LOCALAPPDATA\Twintune\uninstall.exe" -ArgumentList '/S' -Wait
+          Start-Sleep 5
+          if (Test-Path "$env:LOCALAPPDATA\Twintune\twintune-app.exe") { throw 'still installed' }
