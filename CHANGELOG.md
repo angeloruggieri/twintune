@@ -19,7 +19,7 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ### Changed
 
 - **The Windows installer asks before installing FFmpeg**, and is also in Italian.
-- The command line packages for Windows and Linux are now called `twintune-cli-…`, to tell them from the app. The website lists the app first.
+- The command line packages for Windows and Linux are now called `twintune-cli-…`, to tell them from the app. The website offers only the app; the command line version stays in the releases.
 - App for Windows and Linux: names for the buttons with only an icon, for screen readers; switches also work from the keyboard.
 
 ## [1.1.0] - 2026-12-24

@@ -35,7 +35,7 @@
     "hero.lead": "Un’app per Mac, Windows e Linux che confronta l’audio dei brani, elenca copie e versioni simili e mostra quale file ha la qualità migliore.",
     "dl.mac": "Scarica per macOS",
     "hero.how": "Scopri come funziona ›",
-    "hero.req": "macOS 14 o successivo, Apple Silicon. App e versione a riga di comando per Windows e Linux.",
+    "hero.req": "macOS 14 o successivo, Apple Silicon. Anche per Windows e Linux.",
     "alt.list": "Twintune: un brano con le sue copie, la similarità e il confronto con il riferimento",
     "how.eyebrow": "Come funziona",
     "how.title": "Due misure di similarità.",
@@ -55,7 +55,6 @@
     "dl.zip": "Versione portable (.zip)",
     "sys.win": "App, Windows 10 o successivo",
     "sys.linux": "App; l’AppImage richiede ffmpeg",
-    "sys.cli": "Versione a riga di comando, senza finestra",
     "dl.fine": "I pacchetti non sono firmati, quindi macOS e Windows li bloccano la prima volta: <a href=\"https://github.com/angeloruggieri/twintune#installazione\">passaggi nel README</a>. Ogni release include i checksum SHA-256 e un’attestazione di build.",
     "foot.license": "Licenza MIT.",
     "foot.issues": "Segnala un problema"
